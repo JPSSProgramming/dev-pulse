@@ -1,0 +1,69 @@
+{
+  "brand": "DevPulse",
+  "navigation": {
+    "main": "Основне",
+    "tools": "Інструменти",
+    "dashboard": "Панель",
+    "dailyGoals": "Щоденні цілі",
+    "focusPulse": "Фокус",
+    "snippetsVault": "Сховище сніпетів",
+    "onlineCode": "Онлайн-код",
+    "codeNote": "Нотатки коду",
+    "collapseSidebar": "Згорнути бічну панель",
+    "expandSidebar": "Розгорнути бічну панель",
+    "timer": "Таймер",
+    "ai": "ШІ",
+    "settings": "Налаштування"
+  },
+  "settings": {
+    "title": "Налаштування",
+    "appearance": "Вигляд",
+    "appearanceDescription": "Оберіть вигляд DevPulse.",
+    "light": "Світла",
+    "dark": "Темна",
+    "system": "Системна",
+    "language": "Мова",
+    "english": "English",
+    "ukrainian": "Українська",
+    "compactSidebar": "Компактна бічна панель",
+    "compactSidebarDescription": "Зменшити відстань між пунктами меню.",
+    "close": "Закрити",
+    "saveChanges": "Зберегти зміни"
+  },
+  "comingSoon": {
+    "title": "Незабаром",
+    "description": "Робочий простір DevPulse ще створюється. Незабаром тут з’являться нові інструменти та функції."
+  },
+  "dailyGoals": {
+    "title": "Щоденні цілі",
+    "description": "Оберіть статус головної цілі на сьогодні.",
+    "todayTitle": "Цілі на сьогодні",
+    "todayDescription": "Тримайте найважливіші завдання перед очима та рухайтеся вперед.",
+    "addPlaceholder": "Додайте нову ціль",
+    "addButton": "Додати",
+    "remove": "Видалити ціль",
+    "empty": "У цьому представленні цілей немає.",
+    "progressTitle": "Прогрес за сьогодні",
+    "progressDescription": "Виконуйте цілі, щоб зберігати темп.",
+    "focusTitle": "Головний фокус",
+    "focusDescription": "Стежте за статусом найважливішої цілі на сьогодні.",
+    "filters": {
+      "all": "Усі",
+      "active": "Активні",
+      "completed": "Виконані"
+    },
+    "items": {
+      "reviewTasks": "Переглянути завдання проєкту",
+      "learnSpring": "Вивчити одну концепцію Spring Boot",
+      "buildUi": "Зібрати інтерфейс Daily Goals"
+    },
+    "goalTitle": "Завершити панель проєкту",
+    "statusLabel": "Статус цілі",
+    "statuses": {
+      "backlog": "Заплановано",
+      "inProgress": "У процесі",
+      "inReview": "На перевірці",
+      "done": "Готово"
+    }
+  }
+}

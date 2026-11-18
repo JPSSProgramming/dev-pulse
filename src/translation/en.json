@@ -1,0 +1,69 @@
+{
+  "brand": "DevPulse",
+  "navigation": {
+    "main": "Main",
+    "tools": "Tools",
+    "dashboard": "Dashboard",
+    "dailyGoals": "Daily Goals",
+    "focusPulse": "Focus Pulse",
+    "snippetsVault": "Snippets Vault",
+    "onlineCode": "Online-code mode",
+    "codeNote": "Code-note mode",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "timer": "Timer",
+    "ai": "AI",
+    "settings": "Settings"
+  },
+  "settings": {
+    "title": "Settings",
+    "appearance": "Appearance",
+    "appearanceDescription": "Choose how DevPulse should look.",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "language": "Language",
+    "english": "English",
+    "ukrainian": "Українська",
+    "compactSidebar": "Compact sidebar",
+    "compactSidebarDescription": "Reduce the spacing between navigation items.",
+    "close": "Close",
+    "saveChanges": "Save changes"
+  },
+  "comingSoon": {
+    "title": "Coming Soon",
+    "description": "This DevPulse workspace is still being built. Check back soon for more tools and features."
+  },
+  "dailyGoals": {
+    "title": "Daily Goals",
+    "description": "Choose a status for today’s main goal.",
+    "todayTitle": "Today’s goals",
+    "todayDescription": "Keep your most important work visible and moving forward.",
+    "addPlaceholder": "Add a new goal",
+    "addButton": "Add",
+    "remove": "Remove goal",
+    "empty": "No goals in this view.",
+    "progressTitle": "Today’s progress",
+    "progressDescription": "Complete your goals to keep the momentum going.",
+    "focusTitle": "Main focus",
+    "focusDescription": "Track the status of the goal that matters most today.",
+    "filters": {
+      "all": "All",
+      "active": "Active",
+      "completed": "Completed"
+    },
+    "items": {
+      "reviewTasks": "Review the project tasks",
+      "learnSpring": "Learn one Spring Boot concept",
+      "buildUi": "Build the Daily Goals UI"
+    },
+    "goalTitle": "Complete the project dashboard",
+    "statusLabel": "Goal status",
+    "statuses": {
+      "backlog": "Backlog",
+      "inProgress": "In progress",
+      "inReview": "In review",
+      "done": "Done"
+    }
+  }
+}
