@@ -5,7 +5,6 @@
     "tools": "Інструменти",
     "dashboard": "Панель",
     "dailyGoals": "Щоденні цілі",
-    "focusPulse": "Фокус",
     "snippetsVault": "Сховище сніпетів",
     "onlineCode": "Онлайн-код",
     "codeNote": "Нотатки коду",
@@ -25,14 +24,20 @@
     "language": "Мова",
     "english": "English",
     "ukrainian": "Українська",
-    "compactSidebar": "Компактна бічна панель",
-    "compactSidebarDescription": "Зменшити відстань між пунктами меню.",
     "close": "Закрити",
     "saveChanges": "Зберегти зміни"
   },
   "comingSoon": {
     "title": "Незабаром",
     "description": "Робочий простір DevPulse ще створюється. Незабаром тут з’являться нові інструменти та функції."
+  },
+  "aiTools": {
+    "title": "Інструменти ШІ",
+    "description": "Перетворюйте сирі ідеї на чіткі наступні кроки за допомогою DevPulse.",
+    "placeholder": "Попросіть DevPulse пояснити помилку Spring Boot...",
+    "thinking": "Думаю",
+    "ready": "Чернетка готова",
+    "stopped": "Зупинено"
   },
   "dailyGoals": {
     "title": "Щоденні цілі",
@@ -43,6 +48,8 @@
     "addButton": "Додати",
     "remove": "Видалити ціль",
     "empty": "У цьому представленні цілей немає.",
+    "doneCount": "виконано",
+    "filterLabel": "Фільтр цілей",
     "progressTitle": "Прогрес за сьогодні",
     "progressDescription": "Виконуйте цілі, щоб зберігати темп.",
     "focusTitle": "Головний фокус",
@@ -65,5 +72,15 @@
       "inReview": "На перевірці",
       "done": "Готово"
     }
+  },
+  "workspace": {
+    "onlineCodeTitle": "Режим онлайн-коду",
+    "onlineCodeDescription": "Запустіть перевірку коду, не втрачаючи темпу.",
+    "runButton": "Утримуйте для запуску",
+    "runCompleted": "Код виконано",
+    "codeNoteTitle": "Режим нотаток коду",
+    "codeNoteDescription": "Збережіть корисну нотатку для наступної сесії.",
+    "saveButton": "Утримуйте для збереження",
+    "saveCompleted": "Нотатку збережено в DevPulse"
   }
 }

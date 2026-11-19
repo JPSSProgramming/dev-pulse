@@ -5,6 +5,7 @@ import uk from './uk.json'
 import { type Language } from '../types/language'
 
 const dictionaries = { en, uk }
+const LANGUAGE_STORAGE_KEY = 'devpulse-language'
 type Dictionary = typeof en
 
 type TranslationContextValue = {
@@ -25,9 +26,16 @@ function getValue(dictionary: Dictionary, key: string): string {
 }
 
 export function TranslationProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>('en')
+  const [language, setLanguage] = useState<Language>(() => {
+    if (typeof window === 'undefined') return 'en'
+    return window.localStorage.getItem(LANGUAGE_STORAGE_KEY) === 'uk' ? 'uk' : 'en'
+  })
+  const updateLanguage = (nextLanguage: Language) => {
+    setLanguage(nextLanguage)
+    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, nextLanguage)
+  }
   const value = useMemo(
-    () => ({ language, setLanguage, t: (key: string) => getValue(dictionaries[language], key) }),
+    () => ({ language, setLanguage: updateLanguage, t: (key: string) => getValue(dictionaries[language], key) }),
     [language],
   )
 

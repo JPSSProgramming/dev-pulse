@@ -5,7 +5,6 @@
     "tools": "Tools",
     "dashboard": "Dashboard",
     "dailyGoals": "Daily Goals",
-    "focusPulse": "Focus Pulse",
     "snippetsVault": "Snippets Vault",
     "onlineCode": "Online-code mode",
     "codeNote": "Code-note mode",
@@ -25,14 +24,20 @@
     "language": "Language",
     "english": "English",
     "ukrainian": "Українська",
-    "compactSidebar": "Compact sidebar",
-    "compactSidebarDescription": "Reduce the spacing between navigation items.",
     "close": "Close",
     "saveChanges": "Save changes"
   },
   "comingSoon": {
     "title": "Coming Soon",
     "description": "This DevPulse workspace is still being built. Check back soon for more tools and features."
+  },
+  "aiTools": {
+    "title": "AI tools",
+    "description": "Turn rough ideas into clear next steps with a focused DevPulse prompt.",
+    "placeholder": "Ask DevPulse to explain a Spring Boot error...",
+    "thinking": "Thinking",
+    "ready": "Draft ready",
+    "stopped": "Stopped"
   },
   "dailyGoals": {
     "title": "Daily Goals",
@@ -43,6 +48,8 @@
     "addButton": "Add",
     "remove": "Remove goal",
     "empty": "No goals in this view.",
+    "doneCount": "done",
+    "filterLabel": "Filter goals",
     "progressTitle": "Today’s progress",
     "progressDescription": "Complete your goals to keep the momentum going.",
     "focusTitle": "Main focus",
@@ -65,5 +72,15 @@
       "inReview": "In review",
       "done": "Done"
     }
+  },
+  "workspace": {
+    "onlineCodeTitle": "Online-code mode",
+    "onlineCodeDescription": "Run a focused code check without losing your momentum.",
+    "runButton": "Hold to run code",
+    "runCompleted": "Code run complete",
+    "codeNoteTitle": "Code-note mode",
+    "codeNoteDescription": "Keep a useful code note ready for your next session.",
+    "saveButton": "Hold to save note",
+    "saveCompleted": "Note saved to DevPulse"
   }
 }
