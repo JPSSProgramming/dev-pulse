@@ -1,0 +1,14 @@
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes prompt-box-pulse {
+  50% {
+    opacity: 0.5;
+    transform: scale(0.55);
+  }
+}

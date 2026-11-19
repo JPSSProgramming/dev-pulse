@@ -1,0 +1,56 @@
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { ThemeProvider as MuiThemeProvider } from '@mui/material/styles'
+import { darkTheme, lightTheme, type ThemeMode } from './themes.ts'
+
+type ThemeContextValue = {
+  mode: ThemeMode
+  setMode: (mode: ThemeMode) => void
+}
+
+const ThemeContext = createContext<ThemeContextValue | null>(null)
+const THEME_STORAGE_KEY = 'devpulse-theme-mode'
+
+function getStoredMode(): ThemeMode {
+  if (typeof window === 'undefined') return 'system'
+  const storedMode = window.localStorage.getItem(THEME_STORAGE_KEY)
+  return storedMode === 'light' || storedMode === 'dark' || storedMode === 'system' ? storedMode : 'system'
+}
+
+function resolveTheme(mode: ThemeMode, prefersDark: boolean) {
+  if (mode === 'system') return prefersDark ? darkTheme : lightTheme
+  return mode === 'dark' ? darkTheme : lightTheme
+}
+
+export function AppThemeProvider({ children }: { children: ReactNode }) {
+  const [mode, setMode] = useState<ThemeMode>(getStoredMode)
+  const [prefersDark, setPrefersDark] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches,
+  )
+
+  useEffect(() => {
+    window.localStorage.setItem(THEME_STORAGE_KEY, mode)
+  }, [mode])
+
+  useEffect(() => {
+    if (mode !== 'system') return
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+    const handleChange = (event: MediaQueryListEvent) => setPrefersDark(event.matches)
+    mediaQuery.addEventListener('change', handleChange)
+    return () => mediaQuery.removeEventListener('change', handleChange)
+  }, [mode])
+
+  const value = useMemo(() => ({ mode, setMode }), [mode])
+
+  return (
+    <ThemeContext.Provider value={value}>
+      <MuiThemeProvider theme={resolveTheme(mode, prefersDark)}>{children}</MuiThemeProvider>
+    </ThemeContext.Provider>
+  )
+}
+
+export function useAppTheme() {
+  const context = useContext(ThemeContext)
+  if (!context) throw new Error('useAppTheme must be used within AppThemeProvider')
+  return context
+}
