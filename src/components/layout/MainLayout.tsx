@@ -1,19 +1,28 @@
 import { Box } from '@mui/material'
 import { useState } from 'react'
 import ComingSoon from '../../pages/ComingSoon/ComingSoon'
+import AiToolsPage from '../../pages/AiTools/AiToolsPage'
 import DailyGoalsPage from '../../pages/DailyGoals/DailyGoalsPage'
+import WorkspaceModePage from '../../pages/WorkspaceMode/WorkspaceModePage'
 import Sidebar from './Sidebar'
+import { mainLayoutStyles } from '../../styles/components/layoutStyles'
 
 export default function MainLayout() {
   const [currentPage, setCurrentPage] = useState('dashboard')
   return (
-    <Box sx={{ backgroundColor: '#f7f7fb', display: 'flex', minHeight: '100vh' }}>
+    <Box sx={mainLayoutStyles.root}>
       <Sidebar
         onNavigate={setCurrentPage}
       />
-      <Box component="main" sx={{ flex: 1 }}>
-        {currentPage === 'dailyGoals' ? (
+      <Box component="main" sx={mainLayoutStyles.content}>
+        {currentPage === 'ai' ? (
+          <AiToolsPage />
+        ) : currentPage === 'dailyGoals' ? (
           <DailyGoalsPage />
+        ) : currentPage === 'onlineCode' ? (
+          <WorkspaceModePage mode="onlineCode" />
+        ) : currentPage === 'codeNote' ? (
+          <WorkspaceModePage mode="codeNote" />
         ) : (
           <ComingSoon key={currentPage} />
         )}

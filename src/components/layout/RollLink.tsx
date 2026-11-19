@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Box, Typography } from '@mui/material'
+import { rollLinkStyles } from '../../styles/components/layoutStyles'
 
 type Spring = { x: number; v: number; target: number }
 
@@ -95,48 +96,21 @@ export default function RollLink({
       onPointerLeave={handleLeave}
       onFocus={handleEnter}
       onBlur={handleLeave}
-      sx={{
-        alignItems: 'center',
-        appearance: 'none',
-        background: active ? 'rgba(124, 92, 255, 0.16)' : 'transparent',
-        border: 0,
-        borderRadius: '12px',
-        color: dimmed ? 'rgba(255, 255, 255, 0.38)' : '#fff',
-        cursor: 'pointer',
-        gap: 0.75,
-        height: 44,
-        px: 1.25,
-        textAlign: 'left',
-        transition: 'color 220ms ease, background-color 220ms ease',
-        display: hidden ? 'none' : 'flex',
-        width: '100%',
-        '&:focus-visible': { outline: '2px solid #9b7bff', outlineOffset: 2 },
-      }}
+      sx={rollLinkStyles.root(active, dimmed, hidden)}
     >
-      <Box className="roll-text" sx={{ display: 'flex', alignItems: 'center', position: 'relative' }} aria-hidden>
+      <Box className="roll-text" sx={rollLinkStyles.text} aria-hidden>
         {letters.map((letter, index) => (
           <Box
             key={`${letter}-${index}`}
-            sx={{
-              display: 'inline-block',
-              height: '1.12em',
-              lineHeight: '1.12',
-              overflow: 'hidden',
-              whiteSpace: 'pre',
-            }}
+            sx={rollLinkStyles.letter}
           >
             <Box
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                transform: `translateY(${-positions[index] * 50}%)`,
-                willChange: 'transform',
-              }}
+              sx={rollLinkStyles.letterTrack(positions[index])}
             >
-              <Typography component="span" sx={{ fontSize: 14, fontWeight: active ? 700 : 600, height: '1.12em', lineHeight: '1.12' }}>
+              <Typography component="span" sx={rollLinkStyles.letterText(active)}>
                 {letter}
               </Typography>
-              <Typography component="span" sx={{ fontSize: 14, fontWeight: active ? 700 : 600, height: '1.12em', lineHeight: '1.12' }}>
+              <Typography component="span" sx={rollLinkStyles.letterText(active)}>
                 {letter}
               </Typography>
             </Box>
@@ -146,12 +120,7 @@ export default function RollLink({
       <Typography
         component="span"
         className="roll-number"
-        sx={{
-          color: 'rgba(255, 255, 255, 0.38)',
-          fontSize: 10,
-          fontVariantNumeric: 'tabular-nums',
-          ml: 'auto',
-        }}
+        sx={rollLinkStyles.number}
         aria-hidden
       >
         {number}

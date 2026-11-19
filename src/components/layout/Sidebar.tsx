@@ -9,6 +9,7 @@ import {
 import SettingsDialog from '../settings/SettingsDialog'
 import RollLink from './RollLink'
 import { useTranslation } from '../../translation/TranslationProvider'
+import { sidebarStyles } from '../../styles/components/layoutStyles'
 
 type NavigationItem = {
   labelKey: string
@@ -21,10 +22,6 @@ function DashboardIcon() {
 
 function DailyGoalsIcon() {
   return <SvgIcon fontSize="small"><path d="M19 3h-1V1h-2v2H8V1H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Zm0 16H5V8h14v11Zm-9-2-3-3 1.4-1.4L10 14.2l4.6-4.6L16 11l-6 6Z" /></SvgIcon>
-}
-
-function FocusPulseIcon() {
-  return <SvgIcon fontSize="small"><path d="M3 13h4l2-7 4 12 2-5h6v-2h-4.6l-2.4 6-4-12-2 6H3v2Z" /></SvgIcon>
 }
 
 function SnippetsVaultIcon() {
@@ -54,7 +51,6 @@ function AiIcon() {
 const mainItems: NavigationItem[] = [
   { labelKey: 'dashboard', icon: <DashboardIcon /> },
   { labelKey: 'dailyGoals', icon: <DailyGoalsIcon /> },
-  { labelKey: 'focusPulse', icon: <FocusPulseIcon /> },
   { labelKey: 'snippetsVault', icon: <SnippetsVaultIcon /> },
   { labelKey: 'onlineCode', icon: <OnlineCodeIcon /> },
   { labelKey: 'codeNote', icon: <CodeNoteIcon /> },
@@ -85,7 +81,7 @@ function NavigationGroup({
 
   return (
     <Stack spacing={0.75}>
-      <Typography className="sidebar-label" sx={{ color: 'rgba(255, 255, 255, 0.45)', display: collapsed ? 'none' : 'block', fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', px: 2, textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
+      <Typography className="sidebar-label" sx={[sidebarStyles.groupLabel, { display: collapsed ? 'none' : 'block' }]}>
         {label}
       </Typography>
       {items.map((item) => {
@@ -98,7 +94,7 @@ function NavigationGroup({
             key={item.labelKey}
             onPointerEnter={() => setHoveredItem(item.labelKey)}
             onPointerLeave={() => setHoveredItem(null)}
-            sx={{ alignItems: 'center', display: 'flex', gap: 0.75 }}
+            sx={sidebarStyles.navigationItem}
           >
             <Box
               component="button"
@@ -106,21 +102,10 @@ function NavigationGroup({
               aria-label={itemLabel}
               aria-current={isActive ? 'page' : undefined}
               onClick={() => onSelect(item.labelKey)}
-              sx={{
-                alignItems: 'center',
-                appearance: 'none',
+              sx={[sidebarStyles.navigationIconButton, {
                 backgroundColor: isActive ? '#7c5cff' : 'transparent',
-                border: 0,
-                borderRadius: '12px',
-                color: '#fff',
-                cursor: 'pointer',
-                display: 'flex',
-                flexShrink: 0,
-                height: 32,
-                justifyContent: 'center',
-                width: 32,
                 '&:focus-visible': { outline: '2px solid #9b7bff', outlineOffset: 2 },
-              }}
+              }]}
             >
               {item.icon}
             </Box>
@@ -216,31 +201,22 @@ export default function Sidebar({
 
   return (
     <>
-      <Box ref={asideRef} component="aside" sx={{ background: 'linear-gradient(180deg, #17132c 0%, #110f20 100%)', color: '#fff', display: 'flex', flexDirection: 'column', flexShrink: 0, minHeight: '100vh', overflow: 'hidden', p: 2, width: collapsed ? 80 : 264 }}>
-        <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', height: 44, position: 'relative', px: 1, py: 1.5 }}>
+      <Box ref={asideRef} component="aside" sx={[sidebarStyles.aside, { width: collapsed ? 80 : 264 }]}>
+        <Stack direction="row" spacing={1.5} sx={sidebarStyles.header}>
           <Box
             component={collapsed ? 'button' : 'div'}
             type={collapsed ? 'button' : undefined}
             aria-label={collapsed ? t('navigation.expandSidebar') : undefined}
             onClick={collapsed ? () => setCollapsed(false) : undefined}
-            sx={{
-              alignItems: 'center',
+            sx={[sidebarStyles.logo, {
               appearance: collapsed ? 'none' : undefined,
-              background: 'linear-gradient(135deg, #9b7bff, #6544e8)',
-              border: 0,
-              borderRadius: 2,
               cursor: collapsed ? 'pointer' : 'default',
-              display: 'flex',
-              height: 38,
-              justifyContent: 'center',
-              p: 0,
-              width: 38,
               '&:focus-visible': collapsed ? { outline: '2px solid #fff', outlineOffset: 2 } : {},
-            }}
+            }]}
           >
-            <SvgIcon sx={{ color: '#fff' }}><path d="M4 13h4l2-7 4 12 2-5h4v-2h-5l-1 3-4-12-3 9H4v2Z" /></SvgIcon>
+            <SvgIcon sx={sidebarStyles.logoIcon}><path d="M4 13h4l2-7 4 12 2-5h4v-2h-5l-1 3-4-12-3 9H4v2Z" /></SvgIcon>
           </Box>
-          {!collapsed && <Typography className="sidebar-label" sx={{ fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}>{t('brand')}</Typography>}
+          {!collapsed && <Typography className="sidebar-label" sx={sidebarStyles.brand}>{t('brand')}</Typography>}
           {!collapsed && <Box
             component="button"
             type="button"
@@ -248,30 +224,14 @@ export default function Sidebar({
             aria-expanded={!collapsed}
             aria-label={collapsed ? t('navigation.expandSidebar') : t('navigation.collapseSidebar')}
             onClick={() => setCollapsed((value) => !value)}
-            sx={{
-              alignItems: 'center',
-              appearance: 'none',
-              backgroundColor: 'rgba(255,255,255,0.09)',
-              border: 0,
-              borderRadius: '12px',
-              color: '#fff',
-              cursor: 'pointer',
-              display: 'flex',
-              height: 36,
-              justifyContent: 'center',
-              position: 'absolute',
-              right: collapsed ? 6 : 0,
-              top: 4,
-              width: 36,
-              willChange: 'transform',
-            }}
+            sx={[sidebarStyles.collapseButton, { right: collapsed ? 6 : 0 }]}
           >
-            <SvgIcon sx={{ height: 18, width: 18 }}>
+            <SvgIcon sx={sidebarStyles.collapseIcon}>
               <path d="M14.5 6.5 9 12l5.5 5.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9" />
             </SvgIcon>
           </Box>}
         </Stack>
-        <Divider sx={{ borderColor: 'rgba(255, 255, 255, 0.1)', my: 2 }} />
+        <Divider sx={sidebarStyles.divider} />
         <Stack spacing={3}>
           <NavigationGroup collapsed={collapsed} activeItem={activeItem} items={mainItems} label={t('navigation.main')} onSelect={handleSelect} t={t} />
           <NavigationGroup collapsed={collapsed} activeItem={activeItem} items={toolItems} label={t('navigation.tools')} onSelect={handleSelect} t={t} />

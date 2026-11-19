@@ -1,17 +1,19 @@
 import {
   Box,
   Button,
+  ButtonBase,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
   Stack,
-  Switch,
   Typography,
 } from '@mui/material'
+import { useState } from 'react'
 import { useTranslation } from '../../translation/TranslationProvider'
-import { useAppTheme } from '../../theme/ThemeProvider'
-import { type ThemeMode } from '../../theme/themes'
+import { useAppTheme } from '../../styles/theme/ThemeProvider.tsx'
+import { type ThemeMode } from '../../styles/theme/themes'
+import { settingsStyles } from '../../styles/components/settingsStyles'
 
 type SettingsDialogProps = {
   open: boolean
@@ -21,6 +23,47 @@ type SettingsDialogProps = {
 export default function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   const { language, setLanguage, t } = useTranslation()
   const { mode, setMode } = useAppTheme()
+  if (!open) return null
+
+  return (
+    <SettingsDialogContent
+      language={language}
+      mode={mode}
+      onClose={onClose}
+      setLanguage={setLanguage}
+      setMode={setMode}
+      t={t}
+    />
+  )
+}
+
+type SettingsDialogContentProps = {
+  language: ReturnType<typeof useTranslation>['language']
+  mode: ThemeMode
+  onClose: () => void
+  setLanguage: ReturnType<typeof useTranslation>['setLanguage']
+  setMode: ReturnType<typeof useAppTheme>['setMode']
+  t: ReturnType<typeof useTranslation>['t']
+}
+
+function SettingsDialogContent({
+  language,
+  mode,
+  onClose,
+  setLanguage,
+  setMode,
+  t,
+}: SettingsDialogContentProps) {
+  const [draftMode, setDraftMode] = useState(mode)
+  const [draftLanguage, setDraftLanguage] = useState(language)
+
+  const hasChanges = draftMode !== mode || draftLanguage !== language
+  const handleSave = () => {
+    setMode(draftMode)
+    setLanguage(draftLanguage)
+    onClose()
+  }
+
   const themes: Array<{ mode: ThemeMode; label: string; color: string }> = [
     { mode: 'light', label: t('settings.light'), color: '#f1f1f7' },
     { mode: 'dark', label: t('settings.dark'), color: '#17132c' },
@@ -28,45 +71,39 @@ export default function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   ]
 
   return (
-    <Dialog fullWidth maxWidth="sm" onClose={onClose} open={open}>
-      <DialogTitle sx={{ pb: 1 }}>{t('settings.title')}</DialogTitle>
+    <Dialog fullWidth maxWidth="sm" onClose={onClose} open>
+      <DialogTitle sx={settingsStyles.title}>{t('settings.title')}</DialogTitle>
       <DialogContent dividers>
-        <Stack spacing={3} sx={{ pt: 1 }}>
-          <Box>
-            <Typography sx={{ fontSize: 14, fontWeight: 700, mb: 0.5 }}>
+        <Stack spacing={3} sx={settingsStyles.content}>
+          <Box sx={settingsStyles.section}>
+            <Typography sx={settingsStyles.sectionTitle}>
               {t('settings.appearance')}
             </Typography>
-            <Typography color="text.secondary" sx={{ fontSize: 13, mb: 2 }}>
+            <Typography color="text.secondary" sx={settingsStyles.sectionDescription}>
               {t('settings.appearanceDescription')}
             </Typography>
-            <Stack direction="row" spacing={1.5}>
+            <Box sx={settingsStyles.themeGrid} role="radiogroup" aria-label={t('settings.appearance')}>
               {themes.map((theme) => (
-                <Box
+                <ButtonBase
                   key={theme.mode}
-                  onClick={() => setMode(theme.mode)}
-                  sx={{
-                    border: mode === theme.mode ? '2px solid #7c5cff' : '1px solid',
-                    borderColor: mode === theme.mode ? '#7c5cff' : 'divider',
-                    borderRadius: 2,
-                    cursor: 'pointer',
-                    flex: 1,
-                    p: 1.5,
-                    textAlign: 'center',
-                  }}
+                  aria-checked={draftMode === theme.mode}
+                  onClick={() => setDraftMode(theme.mode)}
+                  role="radio"
+                  sx={settingsStyles.themeOption(draftMode === theme.mode)}
                 >
-                  <Box sx={{ background: theme.color, borderRadius: 1, height: 38, mb: 1 }} />
-                  <Typography sx={{ fontSize: 12, fontWeight: 600 }}>{theme.label}</Typography>
-                </Box>
+                  <Box sx={settingsStyles.themePreview(theme.color)} />
+                  <Typography sx={settingsStyles.themeLabel}>{theme.label}</Typography>
+                </ButtonBase>
               ))}
-            </Stack>
+            </Box>
           </Box>
-          <Box>
-            <Typography sx={{ fontSize: 14, fontWeight: 700, mb: 1 }}>
+          <Box sx={settingsStyles.section}>
+            <Typography sx={settingsStyles.languageTitle}>
               {t('settings.language')}
             </Typography>
             <Stack
               direction="row"
-              sx={{ backgroundColor: '#f4f2fb', borderRadius: 2, gap: 0.5, p: 0.5 }}
+              sx={settingsStyles.languageGroup}
             >
               {[
                 { label: t('settings.english'), value: 'en' as const },
@@ -74,42 +111,19 @@ export default function SettingsDialog({ open, onClose }: SettingsDialogProps) {
               ].map((option) => (
                 <Button
                   key={option.value}
-                  onClick={() => setLanguage(option.value)}
-                  sx={{
-                    borderRadius: 1.5,
-                    color: language === option.value ? '#fff' : 'text.secondary',
-                    flex: 1,
-                    fontSize: 13,
-                    fontWeight: 700,
-                    minHeight: 38,
-                    textTransform: 'none',
-                    backgroundColor: language === option.value ? '#7656ef' : 'transparent',
-                    '&:hover': {
-                      backgroundColor: language === option.value ? '#6848df' : 'rgba(118, 86, 239, 0.08)',
-                    },
-                  }}
+                  onClick={() => setDraftLanguage(option.value)}
+                  sx={settingsStyles.languageButton(draftLanguage === option.value)}
                 >
                   {option.label}
                 </Button>
               ))}
             </Stack>
           </Box>
-          <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
-            <Box>
-              <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
-                {t('settings.compactSidebar')}
-              </Typography>
-              <Typography color="text.secondary" sx={{ fontSize: 13 }}>
-                {t('settings.compactSidebarDescription')}
-              </Typography>
-            </Box>
-            <Switch disabled />
-          </Stack>
         </Stack>
       </DialogContent>
-      <DialogActions sx={{ px: 3, py: 2 }}>
+      <DialogActions sx={settingsStyles.actions}>
         <Button onClick={onClose}>{t('settings.close')}</Button>
-        <Button disabled variant="contained">
+        <Button disabled={!hasChanges} onClick={handleSave} variant="contained">
           {t('settings.saveChanges')}
         </Button>
       </DialogActions>
