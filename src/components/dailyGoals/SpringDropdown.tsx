@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Box, ButtonBase, SvgIcon, Typography } from '@mui/material'
 import { useTranslation } from '../../translation/TranslationProvider'
+import { springDropdownStyles } from '../../styles/components/dailyGoalsStyles'
 
 type Spring = { x: number; v: number; target: number; stiffness: number; damping: number }
 
@@ -86,36 +87,19 @@ export default function SpringDropdown() {
     setOpen(false)
   }
 
-  const menuStyle: CSSProperties = {
-    height: frame.height,
-    opacity: Math.max(0, Math.min(1, frame.opacity)),
-    visibility: frame.height < 1 ? 'hidden' : 'visible',
-  }
-
   return (
-    <Box sx={{ position: 'relative', width: '100%' }}>
+    <Box sx={springDropdownStyles.root}>
       <ButtonBase
         aria-expanded={open}
         aria-haspopup="listbox"
         onClick={() => setOpen((value) => !value)}
-        sx={{
-          width: '100%',
-          height: 52,
-          px: 2,
-          borderRadius: '16px',
-          backgroundColor: 'background.paper',
-          border: '1px solid',
-          borderColor: 'divider',
-          justifyContent: 'space-between',
-          color: 'text.primary',
-          '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 2 },
-        }}
+        sx={springDropdownStyles.trigger}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
-          <Box sx={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: statuses[selected].color }} />
-          <Typography sx={{ fontSize: 15, fontWeight: 600 }}>{statuses[selected].label}</Typography>
+        <Box sx={springDropdownStyles.selectedRow}>
+          <Box sx={springDropdownStyles.dot(statuses[selected].color)} />
+          <Typography sx={springDropdownStyles.selectedLabel}>{statuses[selected].label}</Typography>
         </Box>
-        <SvgIcon sx={{ width: 20, height: 20, transform: `rotate(${frame.chevron * 180}deg)`, color: 'text.secondary' }}>
+        <SvgIcon sx={springDropdownStyles.chevron(frame.chevron * 180)}>
           <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </SvgIcon>
       </ButtonBase>
@@ -123,33 +107,10 @@ export default function SpringDropdown() {
       <Box
         role="listbox"
         aria-label={t('dailyGoals.statusLabel')}
-        sx={{
-          ...menuStyle,
-          position: 'relative',
-          left: 0,
-          top: 8,
-          width: '100%',
-          p: '6px',
-          borderRadius: '18px',
-          overflow: 'hidden',
-          backgroundColor: 'background.paper',
-          border: '1px solid',
-          borderColor: 'divider',
-          transform: `scaleX(${0.9 + 0.1 * Math.min(frame.height / 188, 1.06)})`,
-          transformOrigin: '50% 0',
-        }}
+        sx={springDropdownStyles.menu(frame.height, frame.opacity)}
       >
         <Box
-          sx={{
-            position: 'absolute',
-            left: 6,
-            right: 6,
-            top: frame.highlightTop,
-            height: Math.max(16, frame.highlightBottom - frame.highlightTop),
-            borderRadius: '12px',
-            backgroundColor: 'action.hover',
-            pointerEvents: 'none',
-          }}
+          sx={springDropdownStyles.highlight(frame.highlightTop, frame.highlightBottom - frame.highlightTop)}
         />
         {statuses.map((status, index) => {
           const rowPosition = frame.rowPositions[index] ?? 0
@@ -160,24 +121,12 @@ export default function SpringDropdown() {
               aria-selected={selected === index}
               onPointerEnter={() => setHighlight(index)}
               onClick={() => selectStatus(index)}
-              sx={{
-                position: 'relative',
-                zIndex: 1,
-                display: 'flex',
-                width: '100%',
-                height: 44,
-                px: 1.5,
-                gap: 1.25,
-                borderRadius: '12px',
-                justifyContent: 'flex-start',
-                opacity: rowPosition,
-                transform: `translateY(${(rowPosition - 1) * 14}px)`,
-              }}
+              sx={springDropdownStyles.row(rowPosition)}
             >
-              <Box sx={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: status.color }} />
-              <Typography sx={{ flex: 1, textAlign: 'left', fontSize: 15, fontWeight: 600 }}>{status.label}</Typography>
+              <Box sx={springDropdownStyles.dot(status.color)} />
+              <Typography sx={springDropdownStyles.rowLabel}>{status.label}</Typography>
               {selected === index && (
-                <SvgIcon sx={{ width: 18, height: 18 }}>
+                <SvgIcon sx={springDropdownStyles.checkIcon}>
                   <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                 </SvgIcon>
               )}

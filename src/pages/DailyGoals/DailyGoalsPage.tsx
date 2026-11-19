@@ -4,17 +4,17 @@ import {
   Button,
   Card,
   CardContent,
-  Checkbox,
   Divider,
-  IconButton,
   LinearProgress,
   Stack,
-  SvgIcon,
   TextField,
   Typography,
 } from '@mui/material'
 import SpringDropdown from '../../components/dailyGoals/SpringDropdown'
+import SegmentedControl from '../../components/dailyGoals/SegmentedControl'
+import AnimatedCheckboxList from '../../components/dailyGoals/AnimatedCheckboxList'
 import { useTranslation } from '../../translation/TranslationProvider'
+import { dailyGoalsStyles } from '../../styles/pages/pageStyles'
 
 type Goal = {
   id: number
@@ -74,27 +74,27 @@ export default function DailyGoalsPage() {
   }
 
   return (
-    <Box sx={{ minHeight: '100vh', px: { xs: 2.5, sm: 4, md: 6 }, py: { xs: 3, md: 6 } }}>
-      <Box sx={{ maxWidth: 1040, mx: 'auto' }}>
-        <Typography sx={{ fontSize: { xs: 28, md: 34 }, fontWeight: 700, letterSpacing: '-0.03em', mb: 1 }}>
+    <Box sx={dailyGoalsStyles.root}>
+      <Box sx={dailyGoalsStyles.container}>
+        <Typography sx={dailyGoalsStyles.title}>
           {t('dailyGoals.title')}
         </Typography>
-        <Typography color="text.secondary" sx={{ mb: { xs: 3, md: 4 } }}>
+        <Typography color="text.secondary" sx={dailyGoalsStyles.description}>
           {t('dailyGoals.description')}
         </Typography>
 
-        <Box sx={{ display: 'grid', gap: 2.5, gridTemplateColumns: { md: 'minmax(0, 1fr) 300px' } }}>
-          <Card variant="outlined" sx={{ borderColor: 'divider', borderRadius: 3 }}>
-            <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+        <Box sx={dailyGoalsStyles.grid}>
+          <Card variant="outlined" sx={dailyGoalsStyles.card}>
+            <CardContent sx={dailyGoalsStyles.cardContent}>
               <Stack spacing={2.5}>
-                <Box sx={{ alignItems: 'center', display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+                <Box sx={dailyGoalsStyles.headerRow}>
                   <Box>
-                    <Typography sx={{ fontSize: 18, fontWeight: 700 }}>{t('dailyGoals.todayTitle')}</Typography>
-                    <Typography color="text.secondary" sx={{ fontSize: 13, mt: 0.5 }}>
+                    <Typography sx={dailyGoalsStyles.sectionTitle}>{t('dailyGoals.todayTitle')}</Typography>
+                    <Typography color="text.secondary" sx={dailyGoalsStyles.sectionDescription}>
                       {t('dailyGoals.todayDescription')}
                     </Typography>
                   </Box>
-                  <Typography color="primary" sx={{ fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap' }}>
+                  <Typography color="primary" sx={dailyGoalsStyles.count}>
                     {completedCount}/{goals.length}
                   </Typography>
                 </Box>
@@ -105,7 +105,7 @@ export default function DailyGoalsPage() {
                     event.preventDefault()
                     addGoal()
                   }}
-                  sx={{ display: 'flex', gap: 1 }}
+                  sx={dailyGoalsStyles.addForm}
                 >
                   <TextField
                     fullWidth
@@ -119,89 +119,62 @@ export default function DailyGoalsPage() {
                   </Button>
                 </Box>
 
-                <Stack direction="row" spacing={0.75}>
-                  {(['all', 'active', 'completed'] as GoalFilter[]).map((filterOption) => (
-                    <Button
-                      key={filterOption}
-                      onClick={() => setFilter(filterOption)}
-                      size="small"
-                      sx={{ borderRadius: 2, fontSize: 12, minWidth: 0, px: 1.5 }}
-                      variant={filter === filterOption ? 'contained' : 'text'}
-                    >
-                      {t(`dailyGoals.filters.${filterOption}`)}
-                    </Button>
-                  ))}
-                </Stack>
+                <SegmentedControl
+                  ariaLabel={t('dailyGoals.filterLabel')}
+                  onChange={(index) => setFilter((['all', 'active', 'completed'] as GoalFilter[])[index])}
+                  options={(['all', 'active', 'completed'] as GoalFilter[]).map((filterOption) => t(`dailyGoals.filters.${filterOption}`))}
+                  selectedIndex={(['all', 'active', 'completed'] as GoalFilter[]).indexOf(filter)}
+                />
 
                 <Divider />
-                <Stack spacing={0.5}>
-                  {visibleGoals.length === 0 ? (
-                    <Typography color="text.secondary" sx={{ py: 3, textAlign: 'center' }}>
-                      {t('dailyGoals.empty')}
-                    </Typography>
-                  ) : visibleGoals.map((goal) => (
-                    <Box
-                      key={goal.id}
-                      sx={{
-                        alignItems: 'center',
-                        borderRadius: 2,
-                        display: 'flex',
-                        gap: 1,
-                        minHeight: 52,
-                        px: 0.5,
-                        '&:hover': { backgroundColor: 'action.hover' },
-                      }}
-                    >
-                      <Checkbox checked={goal.completed} color="primary" onChange={() => toggleGoal(goal.id)} sx={{ p: 1 }} />
-                      <Typography
-                        sx={{
-                          color: goal.completed ? 'text.secondary' : 'text.primary',
-                          flex: 1,
-                          fontSize: 14,
-                          textDecoration: goal.completed ? 'line-through' : 'none',
-                        }}
-                      >
-                        {goal.titleKey ? t(goal.titleKey) : goal.title}
-                      </Typography>
-                      <IconButton aria-label={t('dailyGoals.remove')} onClick={() => removeGoal(goal.id)} size="small">
-                        <SvgIcon sx={{ fontSize: 18 }}>
-                          <path d="M7 21a2 2 0 0 1-2-2V7h14v12a2 2 0 0 1-2 2H7ZM8 9v9h2V9H8Zm6 0v9h2V9h-2ZM18 4h-3l-1-1h-4L9 4H6v2h12V4Z" />
-                        </SvgIcon>
-                      </IconButton>
-                    </Box>
-                  ))}
-                </Stack>
+                {visibleGoals.length === 0 ? (
+                  <Typography color="text.secondary" sx={dailyGoalsStyles.empty}>
+                    {t('dailyGoals.empty')}
+                  </Typography>
+                ) : (
+                  <AnimatedCheckboxList
+                    countLabel={`${t('dailyGoals.todayTitle')}|${t('dailyGoals.doneCount')}`}
+                    items={visibleGoals.map((goal) => ({
+                      checked: goal.completed,
+                      id: goal.id,
+                      label: goal.titleKey ? t(goal.titleKey) : goal.title ?? '',
+                    }))}
+                    onRemove={removeGoal}
+                    onToggle={toggleGoal}
+                    removeLabel={t('dailyGoals.remove')}
+                  />
+                )}
               </Stack>
             </CardContent>
           </Card>
 
           <Stack spacing={2.5}>
-            <Card variant="outlined" sx={{ borderColor: 'divider', borderRadius: 3 }}>
-              <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+            <Card variant="outlined" sx={dailyGoalsStyles.card}>
+              <CardContent sx={dailyGoalsStyles.cardContent}>
                 <Stack spacing={2}>
-                  <Box sx={{ alignItems: 'center', display: 'flex', justifyContent: 'space-between' }}>
-                    <Typography sx={{ fontSize: 16, fontWeight: 700 }}>{t('dailyGoals.progressTitle')}</Typography>
-                    <Typography color="primary" sx={{ fontSize: 20, fontWeight: 700 }}>{progress}%</Typography>
+                  <Box sx={dailyGoalsStyles.headerRow}>
+                    <Typography sx={dailyGoalsStyles.progressTitle}>{t('dailyGoals.progressTitle')}</Typography>
+                    <Typography color="primary" sx={dailyGoalsStyles.progressValue}>{progress}%</Typography>
                   </Box>
-                  <LinearProgress value={progress} variant="determinate" sx={{ borderRadius: 4, height: 8 }} />
-                  <Typography color="text.secondary" sx={{ fontSize: 13 }}>
+                  <LinearProgress value={progress} variant="determinate" sx={dailyGoalsStyles.progressBar} />
+                  <Typography color="text.secondary" sx={dailyGoalsStyles.progressDescription}>
                     {t('dailyGoals.progressDescription')}
                   </Typography>
                 </Stack>
               </CardContent>
             </Card>
 
-            <Card variant="outlined" sx={{ borderColor: 'divider', borderRadius: 3 }}>
-              <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+            <Card variant="outlined" sx={dailyGoalsStyles.card}>
+              <CardContent sx={dailyGoalsStyles.cardContent}>
                 <Stack spacing={2}>
                   <Box>
-                    <Typography sx={{ fontSize: 16, fontWeight: 700, mb: 0.5 }}>{t('dailyGoals.focusTitle')}</Typography>
-                    <Typography color="text.secondary" sx={{ fontSize: 13 }}>
+                    <Typography sx={dailyGoalsStyles.progressTitle}>{t('dailyGoals.focusTitle')}</Typography>
+                    <Typography color="text.secondary" sx={dailyGoalsStyles.focusDescription}>
                       {t('dailyGoals.focusDescription')}
                     </Typography>
                   </Box>
                   <Box>
-                    <Typography sx={{ color: 'text.secondary', fontSize: 12, fontWeight: 700, mb: 0.75 }}>
+                    <Typography sx={[dailyGoalsStyles.statusLabel, { color: 'text.secondary' }]}>
                       {t('dailyGoals.statusLabel')}
                     </Typography>
                     <SpringDropdown />
