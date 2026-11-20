@@ -21,8 +21,8 @@ export default function MainLayout() {
           <DailyGoalsPage />
         ) : currentPage === 'onlineCode' ? (
           <WorkspaceModePage mode="onlineCode" />
-        ) : currentPage === 'codeNote' ? (
-          <WorkspaceModePage mode="codeNote" />
+        ) : currentPage === 'aiCodeReview' ? (
+          <WorkspaceModePage mode="aiCodeReview" />
         ) : (
           <ComingSoon key={currentPage} />
         )}

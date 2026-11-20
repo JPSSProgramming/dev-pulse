@@ -7,6 +7,7 @@ import {
   Typography,
 } from '@mui/material'
 import SettingsDialog from '../settings/SettingsDialog'
+import UserProfile from '../userProfile/UserProfile'
 import RollLink from './RollLink'
 import { useTranslation } from '../../translation/TranslationProvider'
 import { sidebarStyles } from '../../styles/components/layoutStyles'
@@ -24,7 +25,7 @@ function DailyGoalsIcon() {
   return <SvgIcon fontSize="small"><path d="M19 3h-1V1h-2v2H8V1H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Zm0 16H5V8h14v11Zm-9-2-3-3 1.4-1.4L10 14.2l4.6-4.6L16 11l-6 6Z" /></SvgIcon>
 }
 
-function SnippetsVaultIcon() {
+function KnowledgeBaseIcon() {
   return <SvgIcon fontSize="small"><path d="M6 2h9l3 3v17H6a2 2 0 0 1-2-2V4c0-1.1.9-2 2-2Zm8 2H6v16h10V6h-2V4Zm-5 5h4v2H9V9Zm0 4h6v2H9v-2Z" /></SvgIcon>
 }
 
@@ -32,12 +33,20 @@ function OnlineCodeIcon() {
   return <SvgIcon fontSize="small"><path d="m8 7-5 5 5 5 1.4-1.4L5.8 12l3.6-3.6L8 7Zm8 0-1.4 1.4 3.6 3.6-3.6 3.6L16 17l5-5-5-5ZM13.5 5l-3 14h2l3-14h-2Z" /></SvgIcon>
 }
 
-function CodeNoteIcon() {
+function CodeReviewIcon() {
   return <SvgIcon fontSize="small"><path d="M5 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10l4-4V5a2 2 0 0 0-2-2H5Zm9 16H5V5h12v10h-3a2 2 0 0 0-2 2v2Zm-5-5-2-2 1.4-1.4L9 11.2l2.6-2.6L13 10l-4 4Z" /></SvgIcon>
 }
 
-function TimerIcon() {
+function FocusModeIcon() {
   return <SvgIcon fontSize="small"><path d="M15 1H9v2h6V1Zm-1 12h-2V7h2v6Zm6.03-6.39-1.42 1.42A7.96 7.96 0 0 1 21 13a8 8 0 1 1-8-8c1.1 0 2.13.23 3.07.62l1.45-1.45A9.93 9.93 0 0 0 13 3a10 10 0 1 0 10 10c0-2.76-1.12-5.26-2.97-7.07Z" /></SvgIcon>
+}
+
+function ApiTesterIcon() {
+  return <SvgIcon fontSize="small"><path d="M4 5h16v14H4V5Zm2 2v10h12V7H6Zm2 2h2v2H8V9Zm0 4h6v2H8v-2Zm8-4h2v2h-2V9Zm0 4h2v2h-2v-2Z" /></SvgIcon>
+}
+
+function FormatterIcon() {
+  return <SvgIcon fontSize="small"><path d="M4 4h16v3H4V4Zm0 6h10v3H4v-3Zm0 6h16v3H4v-3Zm12-6h4v3h-4v-3Z" /></SvgIcon>
 }
 
 function SettingsIcon() {
@@ -51,13 +60,15 @@ function AiIcon() {
 const mainItems: NavigationItem[] = [
   { labelKey: 'dashboard', icon: <DashboardIcon /> },
   { labelKey: 'dailyGoals', icon: <DailyGoalsIcon /> },
-  { labelKey: 'snippetsVault', icon: <SnippetsVaultIcon /> },
+  { labelKey: 'developerKnowledgeBase', icon: <KnowledgeBaseIcon /> },
   { labelKey: 'onlineCode', icon: <OnlineCodeIcon /> },
-  { labelKey: 'codeNote', icon: <CodeNoteIcon /> },
+  { labelKey: 'aiCodeReview', icon: <CodeReviewIcon /> },
 ]
 
 const toolItems: NavigationItem[] = [
-  { labelKey: 'timer', icon: <TimerIcon /> },
+  { labelKey: 'focusMode', icon: <FocusModeIcon /> },
+  { labelKey: 'apiTester', icon: <ApiTesterIcon /> },
+  { labelKey: 'codeDataFormatter', icon: <FormatterIcon /> },
   { labelKey: 'ai', icon: <AiIcon /> },
   { labelKey: 'settings', icon: <SettingsIcon /> },
 ]
@@ -232,10 +243,13 @@ export default function Sidebar({
           </Box>}
         </Stack>
         <Divider sx={sidebarStyles.divider} />
-        <Stack spacing={3}>
-          <NavigationGroup collapsed={collapsed} activeItem={activeItem} items={mainItems} label={t('navigation.main')} onSelect={handleSelect} t={t} />
-          <NavigationGroup collapsed={collapsed} activeItem={activeItem} items={toolItems} label={t('navigation.tools')} onSelect={handleSelect} t={t} />
-        </Stack>
+        <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+          <Stack spacing={3}>
+            <NavigationGroup collapsed={collapsed} activeItem={activeItem} items={mainItems} label={t('navigation.main')} onSelect={handleSelect} t={t} />
+            <NavigationGroup collapsed={collapsed} activeItem={activeItem} items={toolItems} label={t('navigation.tools')} onSelect={handleSelect} t={t} />
+          </Stack>
+        </Box>
+        <UserProfile collapsed={collapsed} />
       </Box>
       <SettingsDialog
         onClose={() => setSettingsOpen(false)}
