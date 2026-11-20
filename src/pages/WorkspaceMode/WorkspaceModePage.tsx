@@ -4,14 +4,14 @@ import { useTranslation } from '../../translation/TranslationProvider'
 import { workspaceStyles } from '../../styles/pages/pageStyles'
 
 type WorkspaceModePageProps = {
-  mode: 'onlineCode' | 'codeNote'
+  mode: 'onlineCode' | 'aiCodeReview'
 }
 
 export default function WorkspaceModePage({ mode }: WorkspaceModePageProps) {
   const { t } = useTranslation()
   const copy = mode === 'onlineCode'
     ? { title: t('workspace.onlineCodeTitle'), description: t('workspace.onlineCodeDescription'), label: t('workspace.runButton'), completed: t('workspace.runCompleted') }
-    : { title: t('workspace.codeNoteTitle'), description: t('workspace.codeNoteDescription'), label: t('workspace.saveButton'), completed: t('workspace.saveCompleted') }
+    : { title: t('workspace.aiCodeReviewTitle'), description: t('workspace.aiCodeReviewDescription'), label: t('workspace.reviewButton'), completed: t('workspace.reviewCompleted') }
 
   return (
     <Stack spacing={3} sx={workspaceStyles.root}>
