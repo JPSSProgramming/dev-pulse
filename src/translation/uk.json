@@ -1,16 +1,35 @@
 {
   "brand": "DevPulse",
+  "profile": {
+    "guest": "Увійти або зареєструватися",
+    "openProfile": "Відкрити вхід і реєстрацію"
+  },
+  "auth": {
+    "login": "Увійти",
+    "register": "Зареєструватися",
+    "loginTitle": "З поверненням",
+    "registerTitle": "Створити акаунт",
+    "loginDescription": "Увійдіть, щоб отримати доступ до робочого простору.",
+    "registerDescription": "Створіть акаунт, щоб зберігати налаштування робочого простору.",
+    "switchMode": "Оберіть режим автентифікації",
+    "name": "Ім’я",
+    "email": "Електронна пошта",
+    "password": "Пароль",
+    "cancel": "Скасувати"
+  },
   "navigation": {
     "main": "Основне",
     "tools": "Інструменти",
     "dashboard": "Панель",
     "dailyGoals": "Щоденні цілі",
-    "snippetsVault": "Сховище сніпетів",
+    "developerKnowledgeBase": "Робочий простір розробника",
     "onlineCode": "Онлайн-код",
-    "codeNote": "Нотатки коду",
+    "aiCodeReview": "AI-перевірка коду",
     "collapseSidebar": "Згорнути бічну панель",
     "expandSidebar": "Розгорнути бічну панель",
-    "timer": "Таймер",
+    "focusMode": "Фокус-режим",
+    "apiTester": "Тестер API",
+    "codeDataFormatter": "Форматер коду й даних",
     "ai": "ШІ",
     "settings": "Налаштування"
   },
@@ -78,9 +97,9 @@
     "onlineCodeDescription": "Запустіть перевірку коду, не втрачаючи темпу.",
     "runButton": "Утримуйте для запуску",
     "runCompleted": "Код виконано",
-    "codeNoteTitle": "Режим нотаток коду",
-    "codeNoteDescription": "Збережіть корисну нотатку для наступної сесії.",
-    "saveButton": "Утримуйте для збереження",
-    "saveCompleted": "Нотатку збережено в DevPulse"
+    "aiCodeReviewTitle": "AI-перевірка коду",
+    "aiCodeReviewDescription": "Перевірте код і отримайте сфокусований відгук AI перед публікацією.",
+    "reviewButton": "Утримуйте для перевірки",
+    "reviewCompleted": "Перевірку коду завершено"
   }
 }

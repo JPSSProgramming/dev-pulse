@@ -1,16 +1,35 @@
 {
   "brand": "DevPulse",
+  "profile": {
+    "guest": "Sign in or register",
+    "openProfile": "Open sign in and registration"
+  },
+  "auth": {
+    "login": "Sign in",
+    "register": "Register",
+    "loginTitle": "Welcome back",
+    "registerTitle": "Create your account",
+    "loginDescription": "Sign in to access your developer workspace.",
+    "registerDescription": "Create an account to keep your workspace settings.",
+    "switchMode": "Choose authentication mode",
+    "name": "Name",
+    "email": "Email",
+    "password": "Password",
+    "cancel": "Cancel"
+  },
   "navigation": {
     "main": "Main",
     "tools": "Tools",
     "dashboard": "Dashboard",
     "dailyGoals": "Daily Goals",
-    "snippetsVault": "Snippets Vault",
+    "developerKnowledgeBase": "Developer Workspace",
     "onlineCode": "Online-code mode",
-    "codeNote": "Code-note mode",
+    "aiCodeReview": "AI Code Review",
     "collapseSidebar": "Collapse sidebar",
     "expandSidebar": "Expand sidebar",
-    "timer": "Timer",
+    "focusMode": "Focus Mode",
+    "apiTester": "API Tester",
+    "codeDataFormatter": "Code & Data Formatter",
     "ai": "AI",
     "settings": "Settings"
   },
@@ -78,9 +97,9 @@
     "onlineCodeDescription": "Run a focused code check without losing your momentum.",
     "runButton": "Hold to run code",
     "runCompleted": "Code run complete",
-    "codeNoteTitle": "Code-note mode",
-    "codeNoteDescription": "Keep a useful code note ready for your next session.",
-    "saveButton": "Hold to save note",
-    "saveCompleted": "Note saved to DevPulse"
+    "aiCodeReviewTitle": "AI Code Review",
+    "aiCodeReviewDescription": "Review your code with focused AI feedback before you ship.",
+    "reviewButton": "Hold to review code",
+    "reviewCompleted": "Code review complete"
   }
 }
