@@ -13,6 +13,7 @@ import {
 } from '@mui/material'
 import { useTranslation } from '../../translation/TranslationProvider'
 import { authStyles } from '../../styles/components/authStyles'
+import { neonButtonStyles } from '../../styles/components/commonStyles'
 
 type AuthDialogProps = {
   open: boolean
@@ -59,8 +60,8 @@ export default function AuthDialog({ open, onClose }: AuthDialogProps) {
         </Stack>
       </DialogContent>
       <DialogActions sx={authStyles.actions}>
-        <Button onClick={onClose}>{t('auth.cancel')}</Button>
-        <Button form="auth-form" type="submit" variant="contained">
+        <Button onClick={onClose} sx={authStyles.secondaryButton}>{t('auth.cancel')}</Button>
+        <Button form="auth-form" type="submit" sx={neonButtonStyles} variant="contained">
           {mode === 'login' ? t('auth.login') : t('auth.register')}
         </Button>
       </DialogActions>

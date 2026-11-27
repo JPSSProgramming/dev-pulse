@@ -114,8 +114,8 @@ function NavigationGroup({
               aria-current={isActive ? 'page' : undefined}
               onClick={() => onSelect(item.labelKey)}
               sx={[sidebarStyles.navigationIconButton, {
-                backgroundColor: isActive ? '#7c5cff' : 'transparent',
-                '&:focus-visible': { outline: '2px solid #9b7bff', outlineOffset: 2 },
+                backgroundColor: isActive ? '#f97316' : 'transparent',
+                '&:focus-visible': { outline: '2px solid #fb923c', outlineOffset: 2 },
               }]}
             >
               {item.icon}

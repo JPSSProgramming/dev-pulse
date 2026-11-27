@@ -14,6 +14,7 @@ import { useTranslation } from '../../translation/TranslationProvider'
 import { useAppTheme } from '../../styles/theme/ThemeProvider.tsx'
 import { type ThemeMode } from '../../styles/theme/themes'
 import { settingsStyles } from '../../styles/components/settingsStyles'
+import { neonButtonStyles } from '../../styles/components/commonStyles'
 
 type SettingsDialogProps = {
   open: boolean
@@ -122,8 +123,8 @@ function SettingsDialogContent({
         </Stack>
       </DialogContent>
       <DialogActions sx={settingsStyles.actions}>
-        <Button onClick={onClose}>{t('settings.close')}</Button>
-        <Button disabled={!hasChanges} onClick={handleSave} variant="contained">
+        <Button onClick={onClose} sx={settingsStyles.secondaryButton}>{t('settings.close')}</Button>
+        <Button disabled={!hasChanges} onClick={handleSave} sx={neonButtonStyles} variant="contained">
           {t('settings.saveChanges')}
         </Button>
       </DialogActions>
