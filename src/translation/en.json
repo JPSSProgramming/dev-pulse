@@ -52,11 +52,72 @@
   },
   "aiTools": {
     "title": "AI tools",
+    "eyebrow": "Your developer copilot",
     "description": "Turn rough ideas into clear next steps with a focused DevPulse prompt.",
+    "welcomeTitle": "What are we working on?",
+    "newChat": "New chat",
+    "history": {
+      "search": "Search chats",
+      "empty": "Your conversations will appear here.",
+      "emptyChat": "New conversation",
+      "noResults": "No conversations match your search.",
+      "localHistory": "Chats are saved on this device",
+      "openSidebar": "Open chat history",
+      "chatActions": "Chat actions",
+      "pinned": "Pinned",
+      "rename": "Rename",
+      "renameTitle": "Rename conversation",
+      "chatName": "Conversation name",
+      "pin": "Pin chat",
+      "unpin": "Unpin chat",
+      "delete": "Delete",
+      "deleteTitle": "Delete conversation?",
+      "deleteDescription": "This conversation and its messages will be permanently removed from this device.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "newChatTitle": "New chat",
+      "groups": {
+        "pinned": "Pinned",
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "previous7Days": "Previous 7 days",
+        "older": "Older"
+      }
+    },
+    "send": "Send message",
+    "stop": "Stop generation",
+    "inputLabel": "Message DevPulse AI",
+    "inputHint": "Enter to send · Shift + Enter for a new line",
+    "you": "You",
+    "assistantName": "DevPulse AI",
+    "demoBadge": "Local demo response",
+    "disclaimer": "Demo mode — responses are generated locally and are not powered by an AI service.",
     "placeholder": "Ask DevPulse to explain a Spring Boot error...",
     "thinking": "Thinking",
     "ready": "Draft ready",
-    "stopped": "Stopped"
+    "stopped": "Stopped",
+    "suggestions": {
+      "explainTitle": "Explain a concept",
+      "explainDescription": "Get a clear, practical explanation.",
+      "explainPrompt": "Explain dependency injection in Spring Boot with a practical example.",
+      "debugTitle": "Debug an issue",
+      "debugDescription": "Get a checklist to investigate an error.",
+      "debugPrompt": "Help me troubleshoot a Spring Boot application error.",
+      "planTitle": "Plan a feature",
+      "planDescription": "Break a feature into implementation steps.",
+      "planPrompt": "Help me plan the implementation of a user authentication feature.",
+      "reviewTitle": "Review an approach",
+      "reviewDescription": "Think through trade-offs and edge cases.",
+      "reviewPrompt": "Review this design approach and point out important trade-offs."
+    },
+    "demo": {
+      "troubleshootIntro": "Here is a practical troubleshooting checklist for the issue you described:",
+      "troubleshootSteps": "1. Read the complete error and identify the first application-owned stack frame.\n2. Check recent code or configuration changes around that area.\n3. Verify inputs, environment variables, and dependency versions.\n4. Reproduce the issue with the smallest possible example.\n5. Add a regression test after confirming the root cause.",
+      "explainIntro": "A useful way to understand this concept is to connect its purpose to a small working example.",
+      "explainSteps": "1. Identify the problem the concept solves.\n2. Trace the data or control flow step by step.\n3. Compare the simplest implementation with the framework-supported approach.\n4. Try a small example and note the assumptions and edge cases.",
+      "planIntro": "Here is a starting plan you can adapt to your project:",
+      "planSteps": "1. Define the user-facing behavior and acceptance criteria.\n2. Identify the data model and API changes.\n3. Implement the smallest vertical slice.\n4. Add validation, error handling, and tests.\n5. Review accessibility, security, and migration concerns."
+    }
   },
   "dailyGoals": {
     "title": "Daily Goals",
@@ -90,6 +151,94 @@
       "inProgress": "In progress",
       "inReview": "In review",
       "done": "Done"
+    }
+  },
+  "developerWorkspace": {
+    "title": "Developer Workspace",
+    "search": "Search workspace",
+    "newDocument": "New document",
+    "tabs": {
+      "specifications": "Project Specifications",
+      "notes": "Developer Notes",
+      "knowledge": "Knowledge Base",
+      "resources": "Resources & Ideas",
+      "organization": "Organization"
+    },
+    "tabsAria": "Developer Workspace sections",
+    "newFolder": "New folder",
+    "folderName": "Folder name",
+    "cancel": "Cancel",
+    "create": "Create",
+    "list": {
+      "eyebrow": "Developer Workspace",
+      "emptyTitle": "No documents found",
+      "emptyDescription": "Create a document or adjust your filters.",
+      "favorite": "Add to favorites",
+      "unfavorite": "Remove from favorites",
+      "duplicate": "Duplicate",
+      "archive": "Archive",
+      "trash": "Move to trash"
+    },
+    "editor": {
+      "select": "Select a document",
+      "selectDescription": "Choose a document from the list or create a new one.",
+      "title": "Title",
+      "type": "Type",
+      "status": "Status",
+      "deleteForever": "Delete forever",
+      "restore": "Restore",
+      "restoreArchive": "Restore from archive",
+      "content": "Document content",
+      "project": "Project",
+      "tags": "Tags"
+    },
+    "create": {
+      "title": "New document",
+      "documentTitle": "Document title",
+      "documentType": "Document type"
+    },
+    "resources": {
+      "eyebrow": "Saved library",
+      "title": "Resources & Ideas",
+      "search": "Search resources",
+      "add": "Add",
+      "addResource": "Add resource",
+      "resourceTitle": "Title",
+      "url": "URL",
+      "description": "Description",
+      "category": "Category",
+      "delete": "Delete resource",
+      "save": "Save resource",
+      "categories": {
+        "documentation": "Documentation",
+        "article": "Article",
+        "tool": "Tool",
+        "course": "Course",
+        "inspiration": "Inspiration"
+      }
+    },
+    "organization": {
+      "eyebrow": "Library structure",
+      "title": "Organization",
+      "folders": "Folders",
+      "tags": "Tags",
+      "overview": "Library overview",
+      "favorites": "favorite documents",
+      "archived": "archived documents",
+      "trash": "documents in trash",
+      "total": "total documents"
+    },
+    "documentTypes": {
+      "technicalSpecification": "Technical Specification",
+      "documentation": "Documentation",
+      "notes": "Notes",
+      "idea": "Idea",
+      "learningNotes": "Learning Notes"
+    },
+    "statuses": {
+      "draft": "Draft",
+      "inProgress": "In Progress",
+      "completed": "Completed"
     }
   },
   "workspace": {
