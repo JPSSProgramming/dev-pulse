@@ -15,6 +15,7 @@ import SegmentedControl from '../../components/dailyGoals/SegmentedControl'
 import AnimatedCheckboxList from '../../components/dailyGoals/AnimatedCheckboxList'
 import { useTranslation } from '../../translation/TranslationProvider'
 import { dailyGoalsStyles } from '../../styles/pages/pageStyles'
+import { neonButtonStyles } from '../../styles/components/commonStyles'
 
 type Goal = {
   id: number
@@ -114,7 +115,7 @@ export default function DailyGoalsPage() {
                     size="small"
                     value={newGoal}
                   />
-                  <Button disabled={!newGoal.trim()} type="submit" variant="contained">
+                  <Button disabled={!newGoal.trim()} sx={neonButtonStyles} type="submit" variant="contained">
                     {t('dailyGoals.addButton')}
                   </Button>
                 </Box>
