@@ -1,13 +1,13 @@
 export const designTokens = {
   colors: {
-    primary: '#7656ef',
-    primaryDark: '#6848df',
-    accent: '#7c5cff',
-    accentLight: '#9b7bff',
+    primary: '#f97316',
+    primaryDark: '#ea580c',
+    accent: '#fb923c',
+    accentLight: '#fdba74',
     success: '#35b879',
     sidebarTop: '#17132c',
     sidebarBottom: '#110f20',
-    page: '#f7f7fb',
+    page: '#fffaf5',
   },
   radii: {
     card: 3,

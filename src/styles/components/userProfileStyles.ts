@@ -18,7 +18,7 @@ export const userProfileStyles = {
     textAlign: 'left',
     transition: 'background-color 160ms ease',
     '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.11)' },
-    '&:focus-visible': { outline: '2px solid #9b7bff', outlineOffset: 2 },
+    '&:focus-visible': { outline: '2px solid #fb923c', outlineOffset: 2 },
   }),
   avatar: { backgroundColor: 'rgba(255, 255, 255, 0.12)', height: 36, width: 36 },
 } satisfies Record<string, SxProps<Theme> | ((collapsed: boolean) => SxProps<Theme>)>

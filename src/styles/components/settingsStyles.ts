@@ -27,4 +27,13 @@ export const settingsStyles = {
     '&:hover': { backgroundColor: selected ? 'primary.dark' : 'action.selected' },
   }),
   actions: { px: 3, py: 2 },
+  secondaryButton: {
+    borderRadius: '13px',
+    fontFamily: 'Arial, Helvetica, sans-serif',
+    fontSize: 15,
+    fontWeight: 500,
+    minHeight: 45,
+    px: 1.75,
+    textTransform: 'none',
+  },
 } as const

@@ -8,7 +8,7 @@ export const lightTheme = createTheme({
     mode: 'light',
     primary: { main: designTokens.colors.primary },
     background: { default: designTokens.colors.page, paper: '#ffffff' },
-    text: { primary: '#17132c', secondary: '#625d72' },
+    text: { primary: '#291d16', secondary: '#7a685e' },
   },
   shape: { borderRadius: 12 },
 })
@@ -17,7 +17,7 @@ export const darkTheme = createTheme({
   palette: {
     mode: 'dark',
     primary: { main: designTokens.colors.accentLight },
-    background: { default: '#11101d', paper: '#1d1a2e' },
+    background: { default: '#17120f', paper: '#261c16' },
     text: { primary: '#f7f5ff', secondary: '#b8b2c9' },
   },
   shape: { borderRadius: 12 },

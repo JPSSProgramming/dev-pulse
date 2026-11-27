@@ -24,7 +24,7 @@ export const sidebarStyles = {
   header: { alignItems: 'center', height: 44, position: 'relative', px: 1, py: 1.5 },
   logo: {
     alignItems: 'center',
-    background: 'linear-gradient(135deg, #9b7bff, #6544e8)',
+    background: 'linear-gradient(135deg, #fdba74, #ea580c)',
     border: 0,
     borderRadius: 2,
     display: 'flex',
@@ -82,19 +82,47 @@ export const sidebarStyles = {
 
 export const rollLinkStyles = {
   root: (active: boolean, dimmed: boolean, hidden: boolean): SxProps<Theme> => ({
-    alignItems: 'center', appearance: 'none', background: active ? 'rgba(124, 92, 255, 0.16)' : 'transparent',
+    alignItems: 'center', appearance: 'none', background: active ? 'rgba(249, 115, 22, 0.16)' : 'transparent',
     border: 0, borderRadius: '12px', color: dimmed ? 'rgba(255, 255, 255, 0.38)' : '#fff',
     cursor: 'pointer', gap: 0.75, height: 44, px: 1.25, textAlign: 'left',
     transition: 'color 220ms ease, background-color 220ms ease', display: hidden ? 'none' : 'flex', width: '100%',
-    '&:focus-visible': { outline: '2px solid #9b7bff', outlineOffset: 2 },
+    '&:focus-visible': { outline: '2px solid #fb923c', outlineOffset: 2 },
+    '&:hover .roll-text-wipe, &:focus-visible .roll-text-wipe': {
+      clipPath: 'inset(0 0 0 0)',
+    },
+    '@media (prefers-reduced-motion: reduce)': {
+      '& .roll-text-wipe': { transition: 'none' },
+    },
   }),
-  text: { display: 'flex', alignItems: 'center', position: 'relative' },
-  letter: { display: 'inline-block', height: '1.12em', lineHeight: '1.12', overflow: 'hidden', whiteSpace: 'pre' },
-  letterTrack: (position: number): SxProps<Theme> => ({
-    display: 'flex', flexDirection: 'column', transform: `translateY(${-position * 50}%)`, willChange: 'transform',
+  text: {
+    alignItems: 'center',
+    display: 'inline-flex',
+    height: '1.12em',
+    lineHeight: '1.12',
+    position: 'relative',
+    whiteSpace: 'nowrap',
+  },
+  outlineText: (active: boolean): SxProps<Theme> => ({
+    color: 'transparent',
+    fontSize: 14,
+    fontWeight: active ? 700 : 600,
+    height: '1.12em',
+    lineHeight: '1.12',
+    WebkitTextStroke: '0.7px rgba(255, 255, 255, 0.6)',
   }),
-  letterText: (active: boolean): SxProps<Theme> => ({
-    fontSize: 14, fontWeight: active ? 700 : 600, height: '1.12em', lineHeight: '1.12',
+  wipeText: (active: boolean): SxProps<Theme> => ({
+    WebkitTextStroke: '0.7px #f97316',
+    color: '#f97316',
+    fontSize: 14,
+    fontWeight: active ? 700 : 600,
+    height: '1.12em',
+    inset: 0,
+    lineHeight: '1.12',
+    clipPath: 'inset(0 100% 0 0)',
+    overflow: 'visible',
+    position: 'absolute',
+    transition: 'clip-path 850ms cubic-bezier(.16,1,.3,1)',
+    whiteSpace: 'nowrap',
   }),
   number: { color: 'rgba(255, 255, 255, 0.38)', fontSize: 10, fontVariantNumeric: 'tabular-nums', ml: 'auto' },
 } as const

@@ -1,6 +1,47 @@
 import type { SxProps, Theme } from '@mui/material/styles'
 import { designTokens } from '../tokens'
 
+export const neonButtonStyles = {
+  appearance: 'none',
+  backgroundColor: '#f97316',
+  border: '1px solid transparent',
+  borderRadius: '13px',
+  boxShadow: 'none',
+  boxSizing: 'border-box',
+  color: 'text.primary',
+  cursor: 'pointer',
+  display: 'inline-flex',
+  fontFamily: 'Arial, Helvetica, sans-serif',
+  fontSize: 15,
+  fontWeight: 500,
+  lineHeight: 1,
+  minHeight: 45,
+  px: 1.75,
+  py: 1.25,
+  textTransform: 'none',
+  transition: 'background-color 450ms cubic-bezier(.16,1,.3,1), border-color 450ms ease, color 450ms ease, box-shadow 450ms ease',
+  '&:hover': {
+    backgroundColor: 'background.paper',
+    borderColor: 'rgba(249,115,22,0.5)',
+    color: '#f97316',
+    boxShadow: 'inset 0 0 10px 2px rgba(249,115,22,0.5)',
+  },
+  '&:focus-visible': {
+    backgroundColor: 'background.paper',
+    borderColor: 'rgba(249,115,22,0.5)',
+    color: '#f97316',
+    outline: '2px solid #f97316',
+    outlineOffset: 5,
+    boxShadow: 'inset 0 0 10px 2px rgba(249,115,22,0.5)',
+  },
+  '&.Mui-disabled': {
+    backgroundColor: 'action.disabledBackground',
+    borderColor: 'transparent',
+    boxShadow: 'none',
+    color: 'text.disabled',
+  },
+} satisfies SxProps<Theme>
+
 export const checkboxStyles = {
   card: { backgroundColor: 'background.paper', borderRadius: 3, p: { sm: 2, xs: 1.5 } },
   header: { alignItems: 'baseline', display: 'flex', justifyContent: 'space-between', mb: 0.5 },
