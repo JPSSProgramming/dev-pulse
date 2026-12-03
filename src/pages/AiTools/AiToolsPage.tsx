@@ -34,7 +34,7 @@ function getChatTitle(prompt: string) {
 }
 
 export default function AiToolsPage() {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   const [history, setHistory] = useAiChatHistory()
   const [activeChatId, setActiveChatId] = useState<string | null>(() => history.chats[0]?.id ?? null)
   const [draft, setDraft] = useState('')
@@ -121,7 +121,7 @@ export default function AiToolsPage() {
       const assistantMessage: AiChatMessage = {
         id: crypto.randomUUID(),
         role: 'assistant',
-        content: createDemoReply(prompt, t),
+        content: createDemoReply(prompt, language),
         createdAt: replyTime,
       }
       setHistory((current) => ({
@@ -205,6 +205,9 @@ export default function AiToolsPage() {
             <Box>
               <Typography sx={aiToolsStyles.eyebrow}>{t('aiTools.eyebrow')}</Typography>
               <Typography sx={aiToolsStyles.title}>{activeChat?.title ?? t('aiTools.title')}</Typography>
+              <Typography sx={{ bgcolor: 'action.hover', borderRadius: 2, color: 'text.secondary', display: 'inline-block', fontSize: 9, mt: 0.5, px: 0.9, py: 0.35 }}>
+                {t('aiTools.localDemo')}
+              </Typography>
             </Box>
           </Box>
           <Button

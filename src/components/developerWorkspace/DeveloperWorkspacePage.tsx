@@ -10,8 +10,10 @@ import {
   IconButton,
   MenuItem,
   Stack,
+  SvgIcon,
   TextField,
   Typography,
+  useMediaQuery,
 } from '@mui/material'
 import { useWorkspaceStorage } from './storage.ts'
 import WorkspaceDocumentList from './components/WorkspaceDocumentList.tsx'
@@ -27,6 +29,7 @@ type View = 'all' | 'recent' | 'favorites' | 'archive' | 'trash' | 'resources'
 
 export default function DeveloperWorkspacePage() {
   const { t } = useTranslation()
+  const isMobile = useMediaQuery('(max-width:899.95px)')
   const [state, setState] = useWorkspaceStorage()
   const [section, setSection] = useState<WorkspaceSection>('specifications')
   const [view, setView] = useState<View>('all')
@@ -36,6 +39,7 @@ export default function DeveloperWorkspacePage() {
   const [folderOpen, setFolderOpen] = useState(false)
   const [folderName, setFolderName] = useState('')
   const [resourceOpen, setResourceOpen] = useState(false)
+  const [mobilePane, setMobilePane] = useState<'list' | 'editor'>('list')
 
   const filteredDocuments = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -93,6 +97,7 @@ export default function DeveloperWorkspacePage() {
     }
     setState((current) => ({ ...current, documents: [document, ...current.documents] }))
     setSelectedId(document.id)
+    setMobilePane('editor')
     setView('all')
     setCreateOpen(false)
   }
@@ -122,6 +127,7 @@ export default function DeveloperWorkspacePage() {
   const deleteForever = (id: string) => {
     setState((current) => ({ ...current, documents: current.documents.filter((document) => document.id !== id) }))
     setSelectedId(null)
+    setMobilePane('list')
   }
 
   const createFolder = () => {
@@ -140,6 +146,7 @@ export default function DeveloperWorkspacePage() {
 
   const handleSectionChange = (nextSection: WorkspaceSection) => {
     setSection(nextSection)
+    setMobilePane('list')
     if (nextSection === 'specifications' || nextSection === 'notes' || nextSection === 'knowledge') {
       const nextDocument = state.documents.find((document) => {
         if (document.deleted || document.archived) return false
@@ -155,17 +162,29 @@ export default function DeveloperWorkspacePage() {
     <Box sx={workspaceStyles.root}>
       <Box sx={workspaceStyles.header}>
         <Typography sx={workspaceStyles.headerTitle}>{t('developerWorkspace.title')}</Typography>
-        <TextField
-          label={t('developerWorkspace.search')}
-          size="small"
-          sx={workspaceStyles.headerSearch}
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-        {section !== 'resources' && section !== 'organization' && (
-          <Button onClick={() => setCreateOpen(true)} sx={neonButtonStyles} variant="contained">
-          + {t('developerWorkspace.newDocument')}
+        {isMobile && mobilePane === 'editor' ? (
+          <Button
+            onClick={() => setMobilePane('list')}
+            startIcon={<SvgIcon><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" /></SvgIcon>}
+            sx={workspaceStyles.mobileBackButton}
+          >
+            {t('developerWorkspace.backToDocuments')}
           </Button>
+        ) : (
+          <>
+            <TextField
+              label={t('developerWorkspace.search')}
+              size="small"
+              sx={workspaceStyles.headerSearch}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+            {section !== 'resources' && section !== 'organization' && (
+              <Button onClick={() => setCreateOpen(true)} sx={neonButtonStyles} variant="contained">
+                + {t('developerWorkspace.newDocument')}
+              </Button>
+            )}
+          </>
         )}
       </Box>
       <WorkspaceTabs active={section} onChange={handleSectionChange} />
@@ -196,11 +215,15 @@ export default function DeveloperWorkspacePage() {
             onCreateFolder={() => setFolderOpen(true)}
           />
         ) : (
-          <Box sx={workspaceStyles.documentCanvas}>
+          <Box sx={[workspaceStyles.documentCanvas, isMobile && { gridTemplateColumns: 'minmax(0, 1fr)' }]}>
             <WorkspaceDocumentList
               documents={filteredDocuments}
               selectedId={selectedId}
-              onSelect={setSelectedId}
+              onSelect={(id) => {
+                setSelectedId(id)
+                setMobilePane('editor')
+              }}
+              mobileHidden={isMobile && mobilePane === 'editor'}
               onToggleFavorite={(id) => {
                 const document = state.documents.find((item) => item.id === id)
                 if (document) updateDocument(id, { favorite: !document.favorite })
@@ -214,17 +237,19 @@ export default function DeveloperWorkspacePage() {
                 knowledge: t('developerWorkspace.tabs.knowledge'),
               }[section]}
             />
-            <WorkspaceEditor
-              document={selectedDocument?.type === 'Technical Specification' && section === 'specifications'
-                || selectedDocument?.type === 'Notes' && section === 'notes'
-                || section === 'knowledge' && selectedDocument && ['Documentation', 'Learning Notes'].includes(selectedDocument.type)
-                ? selectedDocument
-                : null}
-              tags={state.tags}
-              onChange={(changes) => selectedDocument && updateDocument(selectedDocument.id, changes)}
-              onRestore={() => selectedDocument && restoreDocument(selectedDocument.id)}
-              onDeleteForever={() => selectedDocument && deleteForever(selectedDocument.id)}
-            />
+            <Box sx={isMobile && mobilePane === 'list' ? { display: 'none' } : undefined}>
+              <WorkspaceEditor
+                document={selectedDocument?.type === 'Technical Specification' && section === 'specifications'
+                  || selectedDocument?.type === 'Notes' && section === 'notes'
+                  || section === 'knowledge' && selectedDocument && ['Documentation', 'Learning Notes'].includes(selectedDocument.type)
+                  ? selectedDocument
+                  : null}
+                tags={state.tags}
+                onChange={(changes) => selectedDocument && updateDocument(selectedDocument.id, changes)}
+                onRestore={() => selectedDocument && restoreDocument(selectedDocument.id)}
+                onDeleteForever={() => selectedDocument && deleteForever(selectedDocument.id)}
+              />
+            </Box>
           </Box>
         )}
       </Box>
@@ -238,7 +263,7 @@ export default function DeveloperWorkspacePage() {
         </DialogContent>
         <DialogActions sx={workspaceStyles.dialogActions}>
           <Button onClick={() => setFolderOpen(false)} sx={workspaceStyles.secondaryButton}>{t('developerWorkspace.cancel')}</Button>
-          <Button onClick={createFolder} sx={neonButtonStyles} variant="contained">{t('developerWorkspace.create')}</Button>
+          <Button onClick={createFolder} sx={neonButtonStyles} variant="contained">{t('developerWorkspace.actions.create')}</Button>
         </DialogActions>
       </Dialog>
 
