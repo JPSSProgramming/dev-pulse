@@ -2,7 +2,7 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
 import en from './en.json'
 import uk from './uk.json'
-import { type Language } from '../types/language'
+import { type Language } from './language.ts'
 
 const dictionaries = { en, uk }
 const LANGUAGE_STORAGE_KEY = 'devpulse-language'
