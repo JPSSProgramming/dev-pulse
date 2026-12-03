@@ -33,13 +33,19 @@ export default function WorkspaceCreateDialog({ open, onClose, onCreate }: Props
         <Stack component="form" id="workspace-create-document" onSubmit={submit} spacing={2} sx={{ pt: 1 }}>
           <TextField autoFocus label={t('developerWorkspace.create.documentTitle')} required value={title} onChange={(event) => setTitle(event.target.value)} />
           <TextField label={t('developerWorkspace.create.documentType')} select value={type} onChange={(event) => setType(event.target.value as WorkspaceDocumentType)}>
-            {types.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
+            {types.map((item) => <MenuItem key={item} value={item}>{{
+              'Technical Specification': t('developerWorkspace.documentTypes.technicalSpecification'),
+              Documentation: t('developerWorkspace.documentTypes.documentation'),
+              Notes: t('developerWorkspace.documentTypes.notes'),
+              Idea: t('developerWorkspace.documentTypes.idea'),
+              'Learning Notes': t('developerWorkspace.documentTypes.learningNotes'),
+            }[item]}</MenuItem>)}
           </TextField>
         </Stack>
       </DialogContent>
       <DialogActions sx={workspaceStyles.dialogActions}>
         <Button onClick={onClose} sx={workspaceStyles.secondaryButton}>{t('developerWorkspace.cancel')}</Button>
-        <Button form="workspace-create-document" type="submit" sx={neonButtonStyles} variant="contained">{t('developerWorkspace.create')}</Button>
+        <Button form="workspace-create-document" type="submit" sx={neonButtonStyles} variant="contained">{t('developerWorkspace.actions.create')}</Button>
       </DialogActions>
     </Dialog>
   )

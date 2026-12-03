@@ -12,12 +12,13 @@ type Props = {
   onArchive: (id: string) => void
   onDelete: (id: string) => void
   title: string
+  mobileHidden: boolean
 }
 
-export default function WorkspaceDocumentList({ documents, selectedId, onSelect, onToggleFavorite, onDuplicate, onArchive, onDelete, title }: Props) {
-  const { t } = useTranslation()
+export default function WorkspaceDocumentList({ documents, selectedId, onSelect, onToggleFavorite, onDuplicate, onArchive, onDelete, title, mobileHidden }: Props) {
+  const { t, language } = useTranslation()
   return (
-    <Box sx={workspaceStyles.listPane}>
+    <Box sx={[workspaceStyles.listPane, mobileHidden && { display: 'none' }]}>
       <Box sx={workspaceStyles.listHeader}>
         <Box>
           <Typography sx={workspaceStyles.eyebrow}>{t('developerWorkspace.list.eyebrow')}</Typography>
@@ -35,6 +36,9 @@ export default function WorkspaceDocumentList({ documents, selectedId, onSelect,
           {documents.map((document) => (
             <Box
               key={document.id}
+              component="button"
+              type="button"
+              aria-pressed={document.id === selectedId}
               onClick={() => onSelect(document.id)}
               sx={workspaceStyles.documentCard(document.id === selectedId)}
             >
@@ -70,7 +74,7 @@ export default function WorkspaceDocumentList({ documents, selectedId, onSelect,
                   Completed: t('developerWorkspace.statuses.completed'),
                 }[document.status]} size="small" sx={workspaceStyles.status(document.status)} />
                 <Typography sx={workspaceStyles.updatedText}>
-                  {new Date(document.updatedAt).toLocaleDateString()}
+                  {new Date(document.updatedAt).toLocaleDateString(language === 'uk' ? 'uk-UA' : 'en-US')}
                 </Typography>
               </Box>
               <Stack direction="row" spacing={0.25} sx={workspaceStyles.cardActions}>

@@ -31,13 +31,60 @@ export const initialWorkspaceState: WorkspaceState = {
   ],
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string')
+}
+
+function isWorkspaceState(value: unknown): value is WorkspaceState {
+  if (!isRecord(value)) return false
+  const { documents, folders, resources, tags } = value
+  return Array.isArray(documents) && documents.every((item) =>
+    isRecord(item) &&
+    typeof item.id === 'string' &&
+    typeof item.title === 'string' &&
+    typeof item.type === 'string' &&
+    ['Technical Specification', 'Documentation', 'Notes', 'Idea', 'Learning Notes'].includes(item.type) &&
+    typeof item.status === 'string' &&
+    ['Draft', 'In Progress', 'Completed'].includes(item.status) &&
+    typeof item.content === 'string' &&
+    (typeof item.folderId === 'string' || item.folderId === null) &&
+    isStringArray(item.tags) &&
+    typeof item.favorite === 'boolean' &&
+    typeof item.archived === 'boolean' &&
+    typeof item.deleted === 'boolean' &&
+    typeof item.createdAt === 'string' &&
+    typeof item.updatedAt === 'string' &&
+    (item.project === undefined || typeof item.project === 'string')) &&
+    Array.isArray(folders) && folders.every((item) =>
+      isRecord(item) &&
+      typeof item.id === 'string' &&
+      typeof item.name === 'string' &&
+      (typeof item.parentId === 'string' || item.parentId === null)) &&
+    Array.isArray(resources) && resources.every((item) =>
+      isRecord(item) &&
+      typeof item.id === 'string' &&
+      typeof item.title === 'string' &&
+      typeof item.url === 'string' &&
+      typeof item.description === 'string' &&
+      typeof item.category === 'string' &&
+      isStringArray(item.tags) &&
+      typeof item.favorite === 'boolean' &&
+      typeof item.createdAt === 'string') &&
+    isStringArray(tags)
+}
+
 export function useWorkspaceStorage() {
   const [state, setState] = useState<WorkspaceState>(() => {
     if (typeof window === 'undefined') return initialWorkspaceState
     const stored = window.localStorage.getItem(STORAGE_KEY)
     if (!stored) return initialWorkspaceState
     try {
-      return JSON.parse(stored) as WorkspaceState
+      const parsed: unknown = JSON.parse(stored)
+      return isWorkspaceState(parsed) ? parsed : initialWorkspaceState
     } catch {
       return initialWorkspaceState
     }

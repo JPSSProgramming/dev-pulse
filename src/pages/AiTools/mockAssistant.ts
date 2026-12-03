@@ -1,15 +1,23 @@
-type Translate = (key: string) => string
+import { demoAnswers, fallbackDemoAnswer } from './demoData/answers'
+import type { Language } from '../../translation/language.ts'
 
-export function createDemoReply(prompt: string, t: Translate) {
-  const normalizedPrompt = prompt.toLowerCase()
+export function createDemoReply(prompt: string, language: Language) {
+  const normalizedPrompt = prompt.toLocaleLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '')
+  const matchingAnswer = demoAnswers
+    .map((answer) => ({
+      answer,
+      score: answer.keywords.reduce((score, keyword) => {
+        const normalizedKeyword = keyword.toLocaleLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '')
+        if (!normalizedPrompt.includes(normalizedKeyword)) return score
+        const apiIntentBonus = normalizedKeyword === 'api' || normalizedKeyword === 'апі' ? 16 : 0
+        return score + normalizedKeyword.length + apiIntentBonus
+      }, 0),
+    }))
+    .sort((left, right) => right.score - left.score)[0]
 
-  if (normalizedPrompt.includes('error') || normalizedPrompt.includes('bug') || normalizedPrompt.includes('exception')) {
-    return `${t('aiTools.demo.troubleshootIntro')}\n\n${t('aiTools.demo.troubleshootSteps')}`
+  if (matchingAnswer?.score) {
+    return matchingAnswer.answer.response[language]
   }
 
-  if (normalizedPrompt.includes('explain') || normalizedPrompt.includes('what is') || normalizedPrompt.includes('поясн')) {
-    return `${t('aiTools.demo.explainIntro')}\n\n${t('aiTools.demo.explainSteps')}`
-  }
-
-  return `${t('aiTools.demo.planIntro')}\n\n${t('aiTools.demo.planSteps')}`
+  return fallbackDemoAnswer[language]
 }
