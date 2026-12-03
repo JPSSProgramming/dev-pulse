@@ -2,9 +2,11 @@ import { useEffect, useRef, useState, type ReactElement } from 'react'
 import {
   Box,
   Divider,
+  Drawer,
   Stack,
   SvgIcon,
   Typography,
+  useMediaQuery,
 } from '@mui/material'
 import SettingsDialog from '../settings/SettingsDialog'
 import UserProfile from '../userProfile/UserProfile'
@@ -49,6 +51,10 @@ function FormatterIcon() {
   return <SvgIcon fontSize="small"><path d="M4 4h16v3H4V4Zm0 6h10v3H4v-3Zm0 6h16v3H4v-3Zm12-6h4v3h-4v-3Z" /></SvgIcon>
 }
 
+function AppUpgradeIcon() {
+  return <SvgIcon fontSize="small"><path d="M12 16.5 5.5 10l1.4-1.4 4.1 4.1V3h2v9.7l4.1-4.1 1.4 1.4-6.5 6.5ZM5 19v-2h14v2H5Z" /></SvgIcon>
+}
+
 function SettingsIcon() {
   return <SvgIcon fontSize="small"><path d="m19.43 12.98.04-.98-.04-.98 2.11-1.65-2-3.46-2.49 1a7.3 7.3 0 0 0-1.7-.98L15 3h-4l-.35 2.93c-.6.24-1.18.57-1.7.98l-2.49-1-2 3.46 2.11 1.65a7.3 7.3 0 0 0 0 1.96l-2.11 1.65 2 3.46 2.49-1c.52.41 1.1.74 1.7.98L11 21h4l.35-2.93c.6-.24 1.18-.57 1.7-.98l2.49 1 2-3.46-2.11-1.65ZM13 16.5A3.5 3.5 0 1 1 13 9a3.5 3.5 0 0 1 0 7.5Z" /></SvgIcon>
 }
@@ -70,6 +76,7 @@ const toolItems: NavigationItem[] = [
   { labelKey: 'apiTester', icon: <ApiTesterIcon /> },
   { labelKey: 'codeDataFormatter', icon: <FormatterIcon /> },
   { labelKey: 'ai', icon: <AiIcon /> },
+  { labelKey: 'appUpgrade', icon: <AppUpgradeIcon /> },
   { labelKey: 'settings', icon: <SettingsIcon /> },
 ]
 
@@ -137,19 +144,40 @@ function NavigationGroup({
 
 export default function Sidebar({
   onNavigate,
+  mobileOpen,
+  onClose,
 }: {
   onNavigate: (item: string) => void
+  mobileOpen: boolean
+  onClose: () => void
 }) {
   const { t } = useTranslation()
+  const isTablet = useMediaQuery('(min-width:768px)')
+  const isLargeScreen = useMediaQuery('(min-width:1200px)')
   const [activeItem, setActiveItem] = useState('dashboard')
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('devpulse-sidebar-collapsed') === 'true')
+  const [collapsed, setCollapsed] = useState(() => typeof window !== 'undefined'
+    && window.localStorage.getItem('devpulse-sidebar-collapsed') === 'true')
   const asideRef = useRef<HTMLElement>(null)
+  const isCollapsed = isTablet && isLargeScreen && collapsed
 
   useEffect(() => {
-    localStorage.setItem('devpulse-sidebar-collapsed', String(collapsed))
+    window.localStorage.setItem('devpulse-sidebar-collapsed', String(collapsed))
+  }, [collapsed])
+
+  useEffect(() => {
     const aside = asideRef.current
     if (!aside) return
+
+    if (!isLargeScreen) {
+      aside.style.width = '264px'
+      aside.classList.remove('sidebar-collapsed')
+      aside.querySelectorAll<HTMLElement>('.roll-link').forEach((link) => {
+        link.style.display = 'flex'
+        link.style.pointerEvents = 'auto'
+      })
+      return
+    }
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const currentWidth = Number.parseFloat(aside.style.width) || 264
@@ -157,7 +185,7 @@ export default function Sidebar({
     const arrow = { x: collapsed ? 1 : 0, v: 0, target: collapsed ? 1 : 0 }
     let frame = 0
 
-    if (collapsed) aside.classList.add('sidebar-collapsed')
+    if (isCollapsed) aside.classList.add('sidebar-collapsed')
     else aside.classList.remove('sidebar-collapsed')
 
     const widthSpring = { stiffness: 260, damping: 24 }
@@ -180,8 +208,8 @@ export default function Sidebar({
 
       aside.style.width = `${width.x.toFixed(2)}px`
       aside.querySelectorAll<HTMLElement>('.roll-link').forEach((link) => {
-        link.style.display = collapsed ? 'none' : 'flex'
-        link.style.pointerEvents = collapsed ? 'none' : 'auto'
+        link.style.display = isCollapsed ? 'none' : 'flex'
+        link.style.pointerEvents = isCollapsed ? 'none' : 'auto'
       })
       const arrowButton = aside.querySelector<HTMLElement>('.sidebar-collapse-button')
       if (arrowButton) arrowButton.style.transform = `rotate(${(180 * arrow.x).toFixed(2)}deg)`
@@ -198,10 +226,11 @@ export default function Sidebar({
     return () => {
       window.cancelAnimationFrame(frame)
     }
-  }, [collapsed])
+  }, [collapsed, isCollapsed, isLargeScreen])
 
   const handleSelect = (item: string) => {
     setActiveItem(item)
+    onClose()
 
     if (item === 'settings') {
       setSettingsOpen(true)
@@ -210,47 +239,66 @@ export default function Sidebar({
     }
   }
 
+  const content = (
+    <>
+      <Stack direction="row" spacing={1.5} sx={sidebarStyles.header}>
+        <Box
+          component={isCollapsed && isLargeScreen ? 'button' : 'div'}
+          type={isCollapsed && isLargeScreen ? 'button' : undefined}
+          aria-label={isCollapsed && isLargeScreen ? t('navigation.expandSidebar') : undefined}
+          onClick={isCollapsed && isLargeScreen ? () => setCollapsed(false) : undefined}
+          sx={[sidebarStyles.logo, {
+            appearance: isCollapsed ? 'none' : undefined,
+            cursor: isCollapsed && isLargeScreen ? 'pointer' : 'default',
+            '&:focus-visible': isCollapsed ? { outline: '2px solid #fff', outlineOffset: 2 } : {},
+          }]}
+        >
+          <SvgIcon sx={sidebarStyles.logoIcon}><path d="M4 13h4l2-7 4 12 2-5h4v-2h-5l-1 3-4-12-3 9H4v2Z" /></SvgIcon>
+        </Box>
+        {!isCollapsed && <Typography className="sidebar-label" sx={sidebarStyles.brand}>{t('brand')}</Typography>}
+        {isLargeScreen && !collapsed && <Box
+          component="button"
+          type="button"
+          className="sidebar-collapse-button"
+          aria-expanded={!collapsed}
+          aria-label={t('navigation.collapseSidebar')}
+          onClick={() => setCollapsed((value) => !value)}
+          sx={[sidebarStyles.collapseButton, { right: 0 }]}
+        >
+          <SvgIcon sx={sidebarStyles.collapseIcon}>
+            <path d="M14.5 6.5 9 12l5.5 5.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9" />
+          </SvgIcon>
+        </Box>}
+      </Stack>
+      <Divider sx={sidebarStyles.divider} />
+      <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+        <Stack spacing={3}>
+          <NavigationGroup collapsed={isCollapsed} activeItem={activeItem} items={mainItems} label={t('navigation.main')} onSelect={handleSelect} t={t} />
+          <NavigationGroup collapsed={isCollapsed} activeItem={activeItem} items={toolItems} label={t('navigation.tools')} onSelect={handleSelect} t={t} />
+        </Stack>
+      </Box>
+      <UserProfile collapsed={isCollapsed} />
+    </>
+  )
+
   return (
     <>
-      <Box ref={asideRef} component="aside" sx={[sidebarStyles.aside, { width: collapsed ? 80 : 264 }]}>
-        <Stack direction="row" spacing={1.5} sx={sidebarStyles.header}>
-          <Box
-            component={collapsed ? 'button' : 'div'}
-            type={collapsed ? 'button' : undefined}
-            aria-label={collapsed ? t('navigation.expandSidebar') : undefined}
-            onClick={collapsed ? () => setCollapsed(false) : undefined}
-            sx={[sidebarStyles.logo, {
-              appearance: collapsed ? 'none' : undefined,
-              cursor: collapsed ? 'pointer' : 'default',
-              '&:focus-visible': collapsed ? { outline: '2px solid #fff', outlineOffset: 2 } : {},
-            }]}
-          >
-            <SvgIcon sx={sidebarStyles.logoIcon}><path d="M4 13h4l2-7 4 12 2-5h4v-2h-5l-1 3-4-12-3 9H4v2Z" /></SvgIcon>
-          </Box>
-          {!collapsed && <Typography className="sidebar-label" sx={sidebarStyles.brand}>{t('brand')}</Typography>}
-          {!collapsed && <Box
-            component="button"
-            type="button"
-            className="sidebar-collapse-button"
-            aria-expanded={!collapsed}
-            aria-label={collapsed ? t('navigation.expandSidebar') : t('navigation.collapseSidebar')}
-            onClick={() => setCollapsed((value) => !value)}
-            sx={[sidebarStyles.collapseButton, { right: collapsed ? 6 : 0 }]}
-          >
-            <SvgIcon sx={sidebarStyles.collapseIcon}>
-              <path d="M14.5 6.5 9 12l5.5 5.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9" />
-            </SvgIcon>
-          </Box>}
-        </Stack>
-        <Divider sx={sidebarStyles.divider} />
-        <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
-          <Stack spacing={3}>
-            <NavigationGroup collapsed={collapsed} activeItem={activeItem} items={mainItems} label={t('navigation.main')} onSelect={handleSelect} t={t} />
-            <NavigationGroup collapsed={collapsed} activeItem={activeItem} items={toolItems} label={t('navigation.tools')} onSelect={handleSelect} t={t} />
-          </Stack>
+      {isTablet ? (
+        <Box ref={asideRef} component="aside" sx={[sidebarStyles.aside, { width: isCollapsed ? 80 : 264 }]}>
+          {content}
         </Box>
-        <UserProfile collapsed={collapsed} />
-      </Box>
+      ) : (
+        <Drawer
+          anchor="left"
+          onClose={onClose}
+          open={mobileOpen}
+          sx={sidebarStyles.mobileDrawer}
+        >
+          <Box component="aside" sx={[sidebarStyles.aside, sidebarStyles.drawerAside]}>
+            {content}
+          </Box>
+        </Drawer>
+      )}
       <SettingsDialog
         onClose={() => setSettingsOpen(false)}
         open={settingsOpen}
