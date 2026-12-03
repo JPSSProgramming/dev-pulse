@@ -1,8 +1,8 @@
 import type { SxProps, Theme } from '@mui/material/styles'
 
 export const aiToolsStyles = {
-  layout: { display: 'flex', height: '100vh', minHeight: 0, overflow: 'hidden', width: '100%' },
-  root: { display: 'flex', flex: 1, flexDirection: 'column', minWidth: 0, height: '100%', overflow: 'hidden', p: { md: 3, xs: 2 } },
+  layout: { display: 'flex', height: '100%', minHeight: 0, overflow: 'hidden', width: '100%' },
+  root: { display: 'flex', flex: 1, flexDirection: 'column', minWidth: 0, minHeight: 0, height: '100%', overflow: 'hidden', p: { md: 3, xs: 2 } },
   mobileDrawer: { '& .MuiDrawer-paper': { border: 'none', width: 276 } },
   topbar: { alignItems: 'center', display: 'flex', flex: 'none', justifyContent: 'space-between', mb: { md: 2.5, xs: 2 }, minHeight: 48 },
   topbarStart: { alignItems: 'center', display: 'flex', gap: 1 },
@@ -39,7 +39,7 @@ export const aiToolsStyles = {
 } as const
 
 export const comingSoonStyles = {
-  root: { alignItems: 'center', display: 'flex', justifyContent: 'center', minHeight: '100vh', p: 4 },
+  root: { alignItems: 'center', display: 'flex', justifyContent: 'center', minHeight: '100%', p: { xs: 2, sm: 4 } },
   stack: { alignItems: 'center', maxWidth: 440, textAlign: 'center' },
   iconBox: { alignItems: 'center', backgroundColor: 'action.hover', borderRadius: '50%', color: 'primary.main', display: 'flex', height: 72, justifyContent: 'center', width: 72 },
   icon: { fontSize: 36 },
@@ -54,7 +54,7 @@ export const workspaceStyles = {
 } satisfies Record<string, SxProps<Theme>>
 
 export const dailyGoalsStyles = {
-  root: { minHeight: '100vh', px: { xs: 2.5, sm: 4, md: 6 }, py: { xs: 3, md: 6 } },
+  root: { minHeight: '100%', px: { xs: 2, sm: 4, md: 6 }, py: { xs: 2.5, md: 6 } },
   container: { maxWidth: 1040, mx: 'auto' },
   title: { fontSize: { xs: 28, md: 34 }, fontWeight: 700, letterSpacing: '-0.03em', mb: 1 },
   description: { mb: { xs: 3, md: 4 } },

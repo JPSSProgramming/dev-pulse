@@ -5,9 +5,16 @@ export const mainLayoutStyles = {
   root: {
     backgroundColor: 'background.default',
     display: 'flex',
-    minHeight: '100vh',
+    height: '100dvh',
+    minHeight: 0,
+    overflow: 'hidden',
+    width: '100%',
   },
-  content: { flex: 1 },
+  content: { flex: 1, minHeight: 0, minWidth: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch' },
+  pageColumn: { display: 'flex', flex: 1, flexDirection: 'column', minHeight: 0, minWidth: 0, overflow: 'hidden' },
+  mobileHeader: { alignItems: 'center', bgcolor: 'background.paper', borderBottom: '1px solid', borderColor: 'divider', display: 'flex', flex: 'none', gap: 1, minHeight: 56, px: 1.5 },
+  mobileMenuButton: { color: 'text.primary', height: 44, width: 44 },
+  mobileTitle: { color: 'text.primary', fontSize: 16, fontWeight: 750, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
 } satisfies Record<string, SxProps<Theme>>
 
 export const sidebarStyles = {
@@ -17,10 +24,12 @@ export const sidebarStyles = {
     display: 'flex',
     flexDirection: 'column',
     flexShrink: 0,
-    minHeight: '100vh',
+    minHeight: '100dvh',
     overflow: 'hidden',
     p: 2,
   },
+  mobileDrawer: { '& .MuiDrawer-paper': { border: 'none', width: 'min(84vw, 320px)' } },
+  drawerAside: { minHeight: '100dvh', width: '100%' },
   header: { alignItems: 'center', height: 44, position: 'relative', px: 1, py: 1.5 },
   logo: {
     alignItems: 'center',
@@ -65,9 +74,9 @@ export const sidebarStyles = {
     cursor: 'pointer',
     display: 'flex',
     flexShrink: 0,
-    height: 32,
+    height: 44,
     justifyContent: 'center',
-    width: 32,
+    width: 44,
   },
   groupLabel: {
     color: 'rgba(255, 255, 255, 0.45)',
