@@ -66,9 +66,9 @@ function SettingsDialogContent({
   }
 
   const themes: Array<{ mode: ThemeMode; label: string; color: string }> = [
-    { mode: 'light', label: t('settings.light'), color: '#f1f1f7' },
-    { mode: 'dark', label: t('settings.dark'), color: '#17132c' },
-    { mode: 'system', label: t('settings.system'), color: 'linear-gradient(135deg, #f1f1f7 50%, #17132c 50%)' },
+    { mode: 'light', label: t('settings.light'), color: '#faf7f3' },
+    { mode: 'dark', label: t('settings.dark'), color: '#14110f' },
+    { mode: 'system', label: t('settings.system'), color: 'linear-gradient(135deg, #faf7f3 50%, #14110f 50%)' },
   ]
 
   return (
