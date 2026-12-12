@@ -6,6 +6,7 @@ import {
   Card,
   CardContent,
   FormControlLabel,
+  GlobalStyles,
   MenuItem,
   Stack,
   Switch,
@@ -14,11 +15,14 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
-import CodeEditor from '../../components/codeDataFormatter/CodeEditor'
+import WorkbenchCodeEditor from '../../components/workbench/WorkbenchCodeEditor'
 import { codeDataFormatterStyles as styles } from '../../styles/pages/codeDataFormatterStyles'
 import { formatSource, type FormatterError, type FormatterMode } from '../../components/codeDataFormatter/formatters'
 import { useTranslation } from '../../translation/TranslationProvider'
 import { neonButtonStyles } from '../../styles/components/commonStyles'
+import { toolWorkbenchStyles } from '../../styles/pages/toolWorkbenchStyles'
+import { readStorageItem, writeStorageItem } from '../../utils/browserStorage'
+import { dynamicStyles } from '../../styles/components/dynamicStyles'
 
 const STORAGE_KEY = 'devpulse-code-data-formatter'
 const initialJson = '{\n  "project": "DevPulse",\n  "features": ["Focus Mode", "API Tester"],\n  "active": true\n}'
@@ -27,7 +31,7 @@ type SavedFormatterDraft = { mode: FormatterMode; source: string; output: string
 
 function readDraft(): SavedFormatterDraft {
   try {
-    const saved = window.localStorage.getItem(STORAGE_KEY)
+    const saved = readStorageItem(STORAGE_KEY)
     if (!saved) return { mode: 'json', source: initialJson, output: '', indentSize: 2 }
     const parsed: unknown = JSON.parse(saved)
     if (typeof parsed !== 'object' || parsed === null) throw new Error('Invalid formatter draft')
@@ -49,7 +53,7 @@ function downloadText(filename: string, value: string) {
   link.href = URL.createObjectURL(file)
   link.download = filename
   link.click()
-  URL.revokeObjectURL(link.href)
+  window.setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
 
 export default function CodeDataFormatterPage() {
@@ -61,7 +65,7 @@ export default function CodeDataFormatterPage() {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(draft))
+    writeStorageItem(STORAGE_KEY, JSON.stringify(draft))
   }, [draft])
 
   const changeDraft = (updates: Partial<SavedFormatterDraft>) => {
@@ -104,9 +108,10 @@ export default function CodeDataFormatterPage() {
   const extension = draft.mode === 'json' ? 'json' : 'sql'
 
   return (
-    <Box sx={styles.root}>
-      <Box sx={styles.container}>
-        <Box sx={styles.header}>
+    <Box className="dev-tool-page formatter-page" sx={styles.root}>
+      <GlobalStyles styles={toolWorkbenchStyles} />
+      <Box className="dev-tool-frame" sx={styles.container}>
+        <Box className="dev-tool-header" sx={styles.header}>
           <Box>
             <Typography sx={styles.title}>{t('codeDataFormatter.title')}</Typography>
             <Typography color="text.secondary" sx={styles.description}>{t('codeDataFormatter.description')}</Typography>
@@ -114,22 +119,22 @@ export default function CodeDataFormatterPage() {
           <Stack direction="row" spacing={1}>
             <Button onClick={() => fileInputRef.current?.click()} size="small" variant="outlined">{t('codeDataFormatter.import')}</Button>
             <Button disabled={!draft.output} onClick={() => downloadText(`formatted.${extension}`, draft.output)} size="small" variant="outlined">{t('codeDataFormatter.export')}</Button>
-            <input
+            <Box component="input"
               accept=".json,.sql,.txt,application/json,text/plain"
               onChange={(event) => void loadFile(event.target.files?.[0])}
               ref={fileInputRef}
-              style={{ display: 'none' }}
+              sx={dynamicStyles.hiddenControl}
               type="file"
             />
           </Stack>
         </Box>
 
-        <Card variant="outlined" sx={styles.card}>
+        <Card className="formatter-workspace" variant="outlined" sx={styles.card}>
           <CardContent sx={styles.cardContent}>
-            <Box sx={styles.toolRow}>
+            <Box className="formatter-tool-row" sx={styles.toolRow}>
               <Tabs
                 onChange={(_, index: number) => changeDraft({ mode: index === 0 ? 'json' : 'sql' })}
-                sx={{ minHeight: 36, '& .MuiTab-root': { fontSize: 11, minHeight: 36, textTransform: 'none' } }}
+                sx={{ minHeight: 46, '& .MuiTab-root': { fontSize: 13, minHeight: 46, minWidth: 88, px: 2, textTransform: 'none' } }}
                 value={draft.mode === 'json' ? 0 : 1}
               >
                 <Tab label="JSON" />
@@ -156,14 +161,14 @@ export default function CodeDataFormatterPage() {
               </Box>
             </Box>
 
-            <Box sx={styles.editorGrid}>
+            <Box className="formatter-editor-grid" sx={styles.editorGrid}>
               <Box sx={styles.editorPanel}>
-                <CodeEditor
-                  errorLine={error?.line}
+                <WorkbenchCodeEditor
                   label={t('codeDataFormatter.input')}
+                  path={`input.${extension}`}
                   onChange={(source) => changeDraft({ source })}
-                  placeholder={draft.mode === 'json' ? '{ "name": "value" }' : 'SELECT id, name FROM users WHERE active = true;'}
                   value={draft.source}
+                  height={420}
                 />
                 {error && (
                   <Alert severity="error" sx={styles.error}>
@@ -180,11 +185,13 @@ export default function CodeDataFormatterPage() {
               </Box>
 
               <Box sx={styles.editorPanel}>
-                <CodeEditor
+                <WorkbenchCodeEditor
                   label={t('codeDataFormatter.output')}
+                  path={`formatted.${extension}`}
                   onChange={(output) => changeDraft({ output })}
-                  placeholder={t('codeDataFormatter.outputPlaceholder')}
+                  readOnly
                   value={draft.output}
+                  height={420}
                 />
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1 }}>
                   <Button disabled={!draft.output} onClick={() => void copyOutput()} size="small" variant="outlined">{t('codeDataFormatter.copy')}</Button>
@@ -201,6 +208,7 @@ export default function CodeDataFormatterPage() {
             </Alert>
           </CardContent>
         </Card>
+        <Box className="dev-tool-statusbar"><div><span>◉ {t('codeDataFormatter.title')}</span><span>{draft.mode.toUpperCase()}</span></div><div><span>{t('codeDataFormatter.inputLines', { count: draft.source.split('\n').length })}</span><span>{draft.output ? t('codeDataFormatter.outputLines', { count: draft.output.split('\n').length }) : t('codeDataFormatter.outputPlaceholder')}</span></div></Box>
       </Box>
     </Box>
   )

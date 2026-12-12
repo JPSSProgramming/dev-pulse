@@ -12,6 +12,7 @@ import {
   DialogContent,
   DialogTitle,
   FormControlLabel,
+  GlobalStyles,
   MenuItem,
   Stack,
   SvgIcon,
@@ -28,6 +29,8 @@ import type { UpgradeFile } from '../../components/appUpgrade/types'
 import { useTranslation } from '../../translation/TranslationProvider'
 import { appUpgradeStyles as styles } from '../../styles/pages/appUpgradeStyles'
 import { getArchitectureFindingText, getPerformanceFindingText } from '../../components/appUpgrade/presentation'
+import { toolWorkbenchStyles } from '../../styles/pages/toolWorkbenchStyles'
+import { dynamicStyles } from '../../styles/components/dynamicStyles'
 
 type TabKey = 'analyzer' | 'performance' | 'migration' | 'architecture' | 'dependencies' | 'validation'
 
@@ -187,7 +190,7 @@ export default function AppUpgradePage() {
           latestAnalysis: null,
         }
       })
-      setFeedback(t('appUpgrade.filesImported').replace('{{count}}', String(additions.length)))
+      setFeedback(t('appUpgrade.filesImported', { count: additions.length }))
     }
     if (skipped.length) {
       setFileError(`${t('appUpgrade.skippedFiles')} ${skipped.slice(0, 5).join(', ')}${skipped.length > 5 ? ` +${skipped.length - 5}` : ''}`)
@@ -344,9 +347,10 @@ export default function AppUpgradePage() {
   const analysis = currentAnalysis ?? analyzeCodebase([])
 
   return (
-    <Box sx={styles.root}>
-      <Box sx={styles.container}>
-        <Box sx={styles.header}>
+    <Box className="dev-tool-page upgrade-page" sx={styles.root}>
+      <GlobalStyles styles={toolWorkbenchStyles} />
+      <Box className="dev-tool-frame" sx={styles.container}>
+        <Box className="dev-tool-header" sx={styles.header}>
           <Box sx={styles.headerText}>
             <Box sx={styles.eyebrow}>{t('appUpgrade.eyebrow')}</Box>
             <Typography sx={styles.title}>{t('appUpgrade.title')}</Typography>
@@ -359,12 +363,12 @@ export default function AppUpgradePage() {
           </Box>
         </Box>
 
-        <Alert severity="warning" sx={styles.notice}>
-          {t('appUpgrade.frontendOnlyNotice')}
-        </Alert>
-        {storageError && <Alert severity="error">{t('appUpgrade.storageError')}</Alert>}
-        {fileError && <Alert onClose={() => setFileError('')} severity="warning">{fileError}</Alert>}
-        {feedback && <Alert onClose={() => setFeedback('')} severity="success">{feedback}</Alert>}
+        <Box className="app-upgrade-notices">
+          <Alert severity="warning" sx={styles.notice}>{t('appUpgrade.frontendOnlyNotice')}</Alert>
+          {storageError && <Alert severity="error">{t('appUpgrade.storageError')}</Alert>}
+          {fileError && <Alert onClose={() => setFileError('')} severity="warning">{fileError}</Alert>}
+          {feedback && <Alert onClose={() => setFeedback('')} severity="success">{feedback}</Alert>}
+        </Box>
 
         <UpgradeProjectPanel
           activeFilePath={data.activeFilePath}
@@ -382,7 +386,7 @@ export default function AppUpgradePage() {
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={styles.repositoryRow}>
           <Button onClick={handleGitHubSave} size="small" variant="outlined">{t('appUpgrade.saveRepositoryLink')}</Button>
           <Button onClick={() => zipInputRef.current?.click()} size="small" variant="outlined">{t('appUpgrade.selectZip')}</Button>
-          <input accept=".zip" onChange={handleZipPick} ref={zipInputRef} style={{ display: 'none' }} type="file" />
+          <Box component="input" accept=".zip" onChange={handleZipPick} ref={zipInputRef} sx={dynamicStyles.hiddenControl} type="file" />
           {repositoryMessage && <Typography sx={styles.inlineNotice}>{repositoryMessage}</Typography>}
         </Stack>
 
@@ -390,7 +394,7 @@ export default function AppUpgradePage() {
           <Typography sx={styles.summaryTitle}>{data.projectName || t('appUpgrade.untitledProject')}</Typography>
           <Chip label={`${data.files.length} ${t('appUpgrade.files')}`} size="small" variant="outlined" />
           <Chip label={`${changedFiles.length} ${t('appUpgrade.changedFiles')}`} size="small" variant={changedFiles.length ? 'filled' : 'outlined'} />
-          {currentAnalysis && <Typography sx={styles.mutedText}>{t('appUpgrade.lastAnalyzed').replace('{{date}}', touched)}</Typography>}
+          {currentAnalysis && <Typography sx={styles.mutedText}>{t('appUpgrade.lastAnalyzed', { date: touched })}</Typography>}
         </Box>
 
         <Dialog
@@ -413,7 +417,7 @@ export default function AppUpgradePage() {
           </DialogActions>
         </Dialog>
 
-        <Box sx={styles.tabScroller}>
+        <Box className="upgrade-tool-tabs" sx={styles.tabScroller}>
           <Tabs onChange={(_, value: TabKey) => setActiveTab(value)} scrollButtons="auto" value={activeTab} variant="scrollable">
             {tabDefinitions.map((tab) => (
               <Tab icon={tabIcon(tab.icon)} iconPosition="start" key={tab.key} label={t(`appUpgrade.${tab.labelKey}`)} value={tab.key} />
@@ -422,7 +426,7 @@ export default function AppUpgradePage() {
         </Box>
 
         {activeTab === 'analyzer' && (
-          <Box sx={styles.contentGrid}>
+          <Box className="upgrade-tool-content" sx={styles.contentGrid}>
             <Card variant="outlined" sx={styles.panelCard}>
               <CardContent sx={styles.panelContent}>
                 <Box sx={styles.panelHeading}>
@@ -461,7 +465,7 @@ export default function AppUpgradePage() {
         )}
 
         {activeTab === 'performance' && (
-          <Card variant="outlined" sx={styles.panelCard}>
+          <Card className="upgrade-tool-content" variant="outlined" sx={styles.panelCard}>
             <CardContent sx={styles.panelContent}>
               <Box sx={styles.panelHeading}>
                 <Box>
@@ -492,7 +496,7 @@ export default function AppUpgradePage() {
         )}
 
         {activeTab === 'migration' && (
-          <Box sx={styles.twoColumn}>
+          <Box className="upgrade-tool-content" sx={styles.twoColumn}>
             <Card variant="outlined" sx={styles.panelCard}>
               <CardContent sx={styles.panelContent}>
                 <Typography sx={styles.sectionTitle}>{t('appUpgrade.languageMigration')}</Typography>
@@ -556,7 +560,7 @@ export default function AppUpgradePage() {
         )}
 
         {activeTab === 'architecture' && (
-          <Card variant="outlined" sx={styles.panelCard}>
+          <Card className="upgrade-tool-content" variant="outlined" sx={styles.panelCard}>
             <CardContent sx={styles.panelContent}>
               <Box sx={styles.panelHeading}>
                 <Box>
@@ -591,7 +595,7 @@ export default function AppUpgradePage() {
         )}
 
         {activeTab === 'dependencies' && (
-          <Card variant="outlined" sx={styles.panelCard}>
+          <Card className="upgrade-tool-content" variant="outlined" sx={styles.panelCard}>
             <CardContent sx={styles.panelContent}>
               <Box sx={styles.panelHeading}>
                 <Box>
@@ -624,7 +628,7 @@ export default function AppUpgradePage() {
         )}
 
         {activeTab === 'validation' && (
-          <Box sx={styles.twoColumn}>
+          <Box className="upgrade-tool-content" sx={styles.twoColumn}>
             <Card variant="outlined" sx={styles.panelCard}>
               <CardContent sx={styles.panelContent}>
                 <Typography sx={styles.sectionTitle}>{t('appUpgrade.validationTitle')}</Typography>
@@ -692,6 +696,7 @@ export default function AppUpgradePage() {
             </Card>
           </Box>
         )}
+        <Box className="dev-tool-statusbar"><div><span>◉ {t('appUpgrade.localNotice')}</span><span>{data.files.length} {t('appUpgrade.files')}</span></div><div><span>{changedFiles.length} {t('appUpgrade.changedFiles')}</span><span>{currentAnalysis ? t('appUpgrade.lastAnalyzed', { date: touched }) : t('appUpgrade.noAnalysisYet')}</span></div></Box>
       </Box>
     </Box>
   )

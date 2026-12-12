@@ -1,20 +1,13 @@
 import { useRef, useState } from 'react'
 import {
-  Alert,
   Box,
   Button,
-  Card,
-  CardContent,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
-  Divider,
-  IconButton,
-  MenuItem,
+  GlobalStyles,
   Stack,
-  Tab,
-  Tabs,
   TextField,
   Typography,
 } from '@mui/material'
@@ -31,6 +24,10 @@ import type {
 } from '../../components/apiTester/types'
 import { useTranslation } from '../../translation/TranslationProvider'
 import { neonButtonStyles } from '../../styles/components/commonStyles'
+import { toolWorkbenchStyles } from '../../styles/pages/toolWorkbenchStyles'
+import { dynamicStyles } from '../../styles/components/dynamicStyles'
+import ApiTesterResponseColumn from '../../components/apiTester/ApiTesterResponseColumn'
+import ApiTesterRequestColumn from '../../components/apiTester/ApiTesterRequestColumn'
 
 const initialRequest: ApiRequestDraft = {
   method: 'GET',
@@ -56,7 +53,7 @@ function downloadText(filename: string, value: string) {
   link.href = URL.createObjectURL(file)
   link.download = filename
   link.click()
-  URL.revokeObjectURL(link.href)
+  window.setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
 
 function parseHeaders(value: string) {
@@ -94,14 +91,6 @@ function redactUrl(value: string) {
   }
 }
 
-function formatResponseBody(body: string) {
-  try {
-    return JSON.stringify(JSON.parse(body) as unknown, null, 2)
-  } catch {
-    return body
-  }
-}
-
 function encodeBasicCredentials(username: string, password: string) {
   const bytes = new TextEncoder().encode(`${username}:${password}`)
   let binary = ''
@@ -115,7 +104,7 @@ function downloadJson(filename: string, value: unknown) {
   link.href = URL.createObjectURL(file)
   link.download = filename
   link.click()
-  URL.revokeObjectURL(link.href)
+  window.setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
 
 export default function ApiTesterPage() {
@@ -323,9 +312,10 @@ export default function ApiTesterPage() {
   }
 
   return (
-    <Box sx={styles.root}>
-      <Box sx={styles.container}>
-        <Box sx={styles.header}>
+    <Box className="dev-tool-page api-tester-page" sx={styles.root}>
+      <GlobalStyles styles={toolWorkbenchStyles} />
+      <Box className="dev-tool-frame" sx={styles.container}>
+        <Box className="dev-tool-header" sx={styles.header}>
           <Box>
             <Typography sx={styles.title}>{t('apiTester.title')}</Typography>
             <Typography color="text.secondary" sx={styles.description}>{t('apiTester.description')}</Typography>
@@ -333,215 +323,64 @@ export default function ApiTesterPage() {
           <Stack direction="row" spacing={1}>
             <Button onClick={() => importRef.current?.click()} size="small" variant="outlined">{t('apiTester.import')}</Button>
             <Button disabled={!data.savedRequests.length} onClick={() => downloadJson('devpulse-api-requests.json', data.savedRequests)} size="small" variant="outlined">{t('apiTester.export')}</Button>
-            <input
+            <Box component="input"
               accept="application/json,.json"
               onChange={(event) => void importRequests(event.target.files?.[0])}
               ref={importRef}
-              style={{ display: 'none' }}
+              sx={dynamicStyles.hiddenControl}
               type="file"
             />
           </Stack>
         </Box>
 
-        <Box sx={styles.workspace}>
-          <Stack spacing={2}>
-            <Card variant="outlined" sx={styles.card}>
-              <CardContent sx={styles.cardContent}>
-                <Stack spacing={1.75}>
-                  <Box>
-                    <Typography sx={styles.sectionTitle}>{t('apiTester.requestBuilder')}</Typography>
-                    <Typography color="text.secondary" sx={styles.sectionDescription}>{t('apiTester.requestDescription')}</Typography>
-                  </Box>
-                  <Box sx={styles.urlRow}>
-                    <TextField onChange={(event) => updateRequest({ method: event.target.value as HttpMethod })} select size="small" value={request.method}>
-                      {(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as HttpMethod[]).map((method) => <MenuItem key={method} value={method}>{method}</MenuItem>)}
-                    </TextField>
-                    <TextField fullWidth onChange={(event) => updateRequest({ url: event.target.value })} placeholder="https://api.example.com/v1/items" size="small" sx={styles.field} value={request.url} />
-                  </Box>
+        <Box className="dev-tool-grid api-tester-workspace" sx={styles.workspace}>
+          <ApiTesterRequestColumn
+            activeTab={activeTab}
+            apiKeyLocation={apiKeyLocation}
+            apiKeyName={apiKeyName}
+            apiKeyValue={apiKeyValue}
+            authType={authType}
+            bearerToken={bearerToken}
+            error={error}
+            importError={importError}
+            loading={loading}
+            onActiveTabChange={setActiveTab}
+            onApiKeyLocationChange={setApiKeyLocation}
+            onApiKeyNameChange={setApiKeyName}
+            onApiKeyValueChange={setApiKeyValue}
+            onAuthTypeChange={setAuthType}
+            onBearerTokenChange={setBearerToken}
+            onCancelRequest={stopRequest}
+            onClear={() => { setRequest(initialRequest); setAuthType('none'); setError(''); setResponse(null) }}
+            onDeleteSaved={(id) => setData((current) => ({ ...current, savedRequests: current.savedRequests.filter((item) => item.id !== id) }))}
+            onLoadSaved={loadSaved}
+            onPasswordChange={setPassword}
+            onRequestChange={updateRequest}
+            onSaveRequest={() => { setSaveName(''); setSaveOpen(true) }}
+            onSend={() => void executeRequest()}
+            onUsernameChange={setUsername}
+            password={password}
+            request={request}
+            savedRequests={data.savedRequests}
+            t={t}
+            username={username}
+          />
 
-                  <Tabs onChange={(_, value: number) => setActiveTab(value)} sx={styles.tabs} value={activeTab}>
-                    <Tab label={`${t('apiTester.queryParams')}`} />
-                    <Tab label={`${t('apiTester.headers')}`} />
-                    <Tab label={`${t('apiTester.body')}`} />
-                    <Tab label={`${t('apiTester.authorization')}`} />
-                  </Tabs>
-                  {activeTab === 0 && (
-                    <TextField
-                      fullWidth
-                      helperText={t('apiTester.keyValueHint')}
-                      minRows={3}
-                      multiline
-                      onChange={(event) => updateRequest({ query: event.target.value })}
-                      placeholder={'page=1\nlimit=20'}
-                      sx={styles.editor}
-                      value={request.query}
-                    />
-                  )}
-                  {activeTab === 1 && (
-                    <TextField
-                      fullWidth
-                      helperText={t('apiTester.headerHint')}
-                      minRows={4}
-                      multiline
-                      onChange={(event) => updateRequest({ headers: event.target.value })}
-                      placeholder={'Accept: application/json\nX-Client: DevPulse'}
-                      sx={styles.editor}
-                      value={request.headers}
-                    />
-                  )}
-                  {activeTab === 2 && (
-                    <Stack spacing={1}>
-                      <TextField onChange={(event) => updateRequest({ bodyType: event.target.value as RequestBodyType })} select size="small" value={request.bodyType}>
-                        <MenuItem value="json">JSON</MenuItem>
-                        <MenuItem value="text">{t('apiTester.text')}</MenuItem>
-                        <MenuItem value="form">{t('apiTester.formData')}</MenuItem>
-                      </TextField>
-                      <TextField
-                        disabled={request.method === 'GET' || request.method === 'DELETE'}
-                        fullWidth
-                        minRows={7}
-                        multiline
-                        onChange={(event) => updateRequest({ body: event.target.value })}
-                        placeholder={request.bodyType === 'json' ? '{\n  "name": "DevPulse"\n}' : 'key=value'}
-                        sx={styles.editor}
-                        value={request.body}
-                      />
-                    </Stack>
-                  )}
-                  {activeTab === 3 && (
-                    <Stack spacing={1}>
-                      <TextField onChange={(event) => setAuthType(event.target.value as ApiAuthType)} select size="small" value={authType}>
-                        <MenuItem value="none">{t('apiTester.authNone')}</MenuItem>
-                        <MenuItem value="bearer">{t('apiTester.authBearer')}</MenuItem>
-                        <MenuItem value="basic">{t('apiTester.authBasic')}</MenuItem>
-                        <MenuItem value="apiKey">{t('apiTester.authApiKey')}</MenuItem>
-                      </TextField>
-                      {authType === 'bearer' && <TextField fullWidth label={t('apiTester.authBearer')} onChange={(event) => setBearerToken(event.target.value)} type="password" value={bearerToken} />}
-                      {authType === 'basic' && (
-                        <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: { sm: '1fr 1fr' } }}>
-                          <TextField label={t('apiTester.username')} onChange={(event) => setUsername(event.target.value)} value={username} />
-                          <TextField label={t('apiTester.password')} onChange={(event) => setPassword(event.target.value)} type="password" value={password} />
-                        </Box>
-                      )}
-                      {authType === 'apiKey' && (
-                        <Stack spacing={1}>
-                          <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: '1fr 1fr' }}>
-                            <TextField label={t('apiTester.keyName')} onChange={(event) => setApiKeyName(event.target.value)} value={apiKeyName} />
-                            <TextField label={t('apiTester.keyValue')} onChange={(event) => setApiKeyValue(event.target.value)} type="password" value={apiKeyValue} />
-                          </Box>
-                          <TextField onChange={(event) => setApiKeyLocation(event.target.value as 'header' | 'query')} select size="small" value={apiKeyLocation}>
-                            <MenuItem value="header">{t('apiTester.sendInHeader')}</MenuItem>
-                            <MenuItem value="query">{t('apiTester.sendInQuery')}</MenuItem>
-                          </TextField>
-                        </Stack>
-                      )}
-                      <Alert severity="info" sx={{ fontSize: 10, py: 0 }}>{t('apiTester.authPrivacy')}</Alert>
-                    </Stack>
-                  )}
-
-                  <Box sx={styles.requestActions}>
-                    {loading ? (
-                      <Button color="error" onClick={stopRequest} variant="outlined">{t('apiTester.cancelRequest')}</Button>
-                    ) : (
-                      <Button onClick={() => void executeRequest()} sx={neonButtonStyles} variant="contained">{t('apiTester.send')}</Button>
-                    )}
-                    <Button disabled={!request.url.trim()} onClick={() => { setSaveName(''); setSaveOpen(true) }} variant="outlined">{t('apiTester.saveRequest')}</Button>
-                    <Button onClick={() => { setRequest(initialRequest); setAuthType('none'); setError(''); setResponse(null) }} variant="text">{t('apiTester.clear')}</Button>
-                  </Box>
-                  {error && <Alert severity="error" sx={{ fontSize: 10, py: 0 }}>{error}</Alert>}
-                  {importError && <Alert severity="error" sx={{ fontSize: 10, py: 0 }}>{importError}</Alert>}
-                </Stack>
-              </CardContent>
-            </Card>
-
-            <Card variant="outlined" sx={styles.card}>
-              <CardContent sx={styles.cardContent}>
-                <Stack spacing={1}>
-                  <Box sx={{ alignItems: 'center', display: 'flex', justifyContent: 'space-between' }}>
-                    <Typography sx={styles.sectionTitle}>{t('apiTester.collections')}</Typography>
-                    <Typography color="text.secondary" sx={{ fontSize: 9 }}>{t('apiTester.localOnly')}</Typography>
-                  </Box>
-                  {data.savedRequests.length === 0 ? <Typography sx={styles.empty}>{t('apiTester.noSaved')}</Typography> : (
-                    data.savedRequests.map((saved) => (
-                      <Box key={saved.id} sx={styles.savedRow}>
-                        <Button onClick={() => loadSaved(saved)} sx={{ color: 'text.primary', justifyContent: 'flex-start', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', textTransform: 'none', whiteSpace: 'nowrap' }}>
-                          <Typography component="span" sx={{ fontSize: 10, fontWeight: 700 }}>{saved.name}</Typography>
-                        </Button>
-                        <IconButton aria-label={t('apiTester.delete')} onClick={() => setData((current) => ({ ...current, savedRequests: current.savedRequests.filter((item) => item.id !== saved.id) }))} size="small">×</IconButton>
-                      </Box>
-                    ))
-                  )}
-                </Stack>
-              </CardContent>
-            </Card>
-          </Stack>
-
-          <Stack spacing={2}>
-            <Card variant="outlined" sx={styles.card}>
-              <CardContent sx={styles.cardContent}>
-                <Stack spacing={1.5}>
-                  <Box sx={styles.responseTop}>
-                    <Typography sx={styles.sectionTitle}>{t('apiTester.response')}</Typography>
-                    {response && (
-                      <Box sx={styles.responseMeta}>
-                        <Typography sx={styles.statusPill(response.status >= 200 && response.status < 400)}>
-                          {response.status} {response.statusText}
-                        </Typography>
-                        <Typography color="text.secondary" sx={{ fontSize: 10 }}>{response.durationMs} ms</Typography>
-                        <Typography color="text.secondary" sx={{ fontSize: 10 }}>{response.size} B</Typography>
-                      </Box>
-                    )}
-                  </Box>
-                  {response ? (
-                    <>
-                      <Box sx={{ display: 'flex', gap: 0.75 }}>
-                        <Button onClick={() => setPretty(true)} size="small" variant={pretty ? 'contained' : 'text'}>{t('apiTester.pretty')}</Button>
-                        <Button onClick={() => setPretty(false)} size="small" variant={!pretty ? 'contained' : 'text'}>{t('apiTester.raw')}</Button>
-                        <Button onClick={() => void copyResponse()} size="small">{t('apiTester.copy')}</Button>
-                        <Button onClick={() => downloadText('api-response.txt', response.body)} size="small">{t('apiTester.download')}</Button>
-                      </Box>
-                      <Box component="pre" sx={styles.responseBody}>{pretty ? formatResponseBody(response.body) : response.body || t('apiTester.emptyResponse')}</Box>
-                      <Divider />
-                      <Typography sx={styles.sectionTitle}>{t('apiTester.responseHeaders')}</Typography>
-                      <Box component="pre" sx={{ ...styles.responseBody, maxHeight: 140, minHeight: 0 }}>
-                        {response.headers.map(([key, value]) => `${key}: ${value}`).join('\n') || t('apiTester.noHeaders')}
-                      </Box>
-                    </>
-                  ) : (
-                    <Box sx={[styles.responseBody, { alignItems: 'center', color: 'text.secondary', display: 'flex', justifyContent: 'center' }]}>
-                      {loading ? t('apiTester.waiting') : t('apiTester.responsePlaceholder')}
-                    </Box>
-                  )}
-                </Stack>
-              </CardContent>
-            </Card>
-
-            <Card variant="outlined" sx={styles.card}>
-              <CardContent sx={styles.cardContent}>
-                <Stack spacing={1}>
-                  <Box sx={{ alignItems: 'center', display: 'flex', justifyContent: 'space-between' }}>
-                    <Typography sx={styles.sectionTitle}>{t('apiTester.history')}</Typography>
-                    <Button disabled={!data.history.length} onClick={() => setData((current) => ({ ...current, history: [] }))} size="small">{t('apiTester.clearHistory')}</Button>
-                  </Box>
-                  {data.history.length === 0 ? <Typography sx={styles.empty}>{t('apiTester.noHistory')}</Typography> : (
-                    <Box sx={styles.history}>
-                      {data.history.map((entry) => (
-                        <Box key={entry.id} onClick={() => loadHistory(entry)} sx={styles.historyItem} tabIndex={0} role="button" onKeyDown={(event) => { if (event.key === 'Enter') loadHistory(entry) }}>
-                          <Typography sx={styles.historyMethod}>{entry.method}</Typography>
-                          <Box sx={{ minWidth: 0 }}>
-                            <Typography sx={styles.historyUrl}>{entry.url}</Typography>
-                            <Typography sx={styles.historyMeta}>{new Date(entry.createdAt).toLocaleString(language === 'uk' ? 'uk-UA' : 'en-US')}</Typography>
-                          </Box>
-                          <Typography sx={styles.historyMeta}>{entry.status ?? '—'} · {entry.durationMs} ms</Typography>
-                        </Box>
-                      ))}
-                    </Box>
-                  )}
-                </Stack>
-              </CardContent>
-            </Card>
-          </Stack>
+          <ApiTesterResponseColumn
+            history={data.history}
+            loading={loading}
+            locale={language === 'uk' ? 'uk-UA' : 'en-US'}
+            onClearHistory={() => setData((current) => ({ ...current, history: [] }))}
+            onCopyResponse={() => void copyResponse()}
+            onDownloadResponse={() => response && downloadText('api-response.txt', response.body)}
+            onLoadHistory={loadHistory}
+            onPrettyChange={setPretty}
+            pretty={pretty}
+            response={response}
+            t={t}
+          />
         </Box>
+        <Box className="dev-tool-statusbar"><div><span>◉ {t('apiTester.localOnly')}</span><span>{t('apiTester.savedRequestsCount', { count: data.savedRequests.length })}</span></div><div><span>{response ? `${response.status} · ${response.durationMs} ms` : loading ? t('apiTester.waiting') : t('apiTester.ready')}</span></div></Box>
       </Box>
 
       <Dialog fullWidth maxWidth="xs" onClose={() => setSaveOpen(false)} open={saveOpen}>

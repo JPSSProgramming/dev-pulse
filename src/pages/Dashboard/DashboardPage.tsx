@@ -40,13 +40,11 @@ function formatDate(date: Date, language: string) {
   }).format(date)
 }
 
-function formatTime(minutes: number, t: (key: string) => string) {
+function formatTime(minutes: number, t: (key: string, params?: Record<string, string | number>) => string) {
   const hours = Math.floor(minutes / 60)
   const remainingMinutes = minutes % 60
-  if (hours === 0) return t('dashboard.minutesValue').replace('{{count}}', String(remainingMinutes))
-  return t('dashboard.hoursMinutesValue')
-    .replace('{{hours}}', String(hours))
-    .replace('{{minutes}}', String(remainingMinutes))
+  if (hours === 0) return t('dashboard.minutesValue', { count: remainingMinutes })
+  return t('dashboard.hoursMinutesValue', { hours, minutes: remainingMinutes })
 }
 
 export default function DashboardPage({ onNavigate }: { onNavigate: (page: string) => void }) {
@@ -102,9 +100,7 @@ export default function DashboardPage({ onNavigate }: { onNavigate: (page: strin
               <Box>
                 <Typography sx={styles.sectionTitle}>{t('dashboard.todayGoals')}</Typography>
                 <Typography sx={styles.sectionSubtitle}>
-                  {t('dashboard.goalsSummary')
-                    .replace('{{completed}}', String(summary.completedGoals))
-                    .replace('{{total}}', String(summary.todayGoals.length))}
+                  {t('dashboard.goalsSummary', { completed: summary.completedGoals, total: summary.todayGoals.length })}
                 </Typography>
               </Box>
               <Button endIcon={<DashboardIcon kind="next" />} onClick={() => onNavigate('dailyGoals')} size="small">{t('dashboard.viewAll')}</Button>
