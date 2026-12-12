@@ -8,6 +8,7 @@ import {
   Chip,
   IconButton,
   LinearProgress,
+  GlobalStyles,
   MenuItem,
   Stack,
   TextField,
@@ -16,11 +17,12 @@ import {
 import { analyzeReview } from './analyzeReview'
 import { useReviewHistory } from './useReviewHistory'
 import { useCodeWorkspace } from '../workspaceMode/useCodeWorkspace'
-import CodeWorkspaceEditor from '../workspaceMode/CodeWorkspaceEditor'
+import WorkbenchCodeEditor from '../workbench/WorkbenchCodeEditor'
 import type { ReviewReport, ReviewSeverity } from '../workspaceMode/types'
 import { useTranslation } from '../../translation/TranslationProvider'
 import { neonButtonStyles } from '../../styles/components/commonStyles'
 import { workspaceModeStyles as styles } from '../../styles/pages/workspaceModeStyles'
+import { toolWorkbenchStyles } from '../../styles/pages/toolWorkbenchStyles'
 
 const severityColors: Record<ReviewSeverity, 'error' | 'warning' | 'info' | 'default'> = {
   high: 'error',
@@ -108,9 +110,10 @@ export default function AiCodeReviewWorkspace() {
   }
 
   return (
-    <Box sx={styles.root}>
-      <Box sx={styles.container}>
-        <Box sx={styles.header}>
+    <Box className="dev-tool-page ai-review-page" sx={styles.root}>
+      <GlobalStyles styles={toolWorkbenchStyles} />
+      <Box className="dev-tool-frame" sx={styles.container}>
+        <Box className="dev-tool-header" sx={styles.header}>
           <Box>
             <Typography sx={styles.title}>{t('workspace.aiCodeReviewTitle')}</Typography>
             <Typography color="text.secondary" sx={styles.description}>{t('workspace.aiCodeReviewDescription')}</Typography>
@@ -120,13 +123,13 @@ export default function AiCodeReviewWorkspace() {
           </Alert>
         </Box>
 
-        <Box sx={styles.reviewGrid}>
-          <Stack spacing={1.5}>
-            <Card variant="outlined" sx={styles.card}>
+        <Box className="dev-tool-grid" sx={styles.reviewGrid}>
+          <Stack className="review-input-column" spacing={1.5}>
+            <Card className="review-input-panel" variant="outlined" sx={styles.card}>
               <CardContent sx={styles.cardContent}>
                 <Stack spacing={1.25}>
                   <Box>
-                    <Typography sx={styles.panelTitle}>{t('workspace.reviewInputs')}</Typography>
+                    <Typography className="dev-tool-card-title" sx={styles.panelTitle}>{t('workspace.reviewInputs')}</Typography>
                     <Typography color="text.secondary" sx={{ fontSize: 10, mt: 0.3 }}>{t('workspace.reviewInputsDescription')}</Typography>
                   </Box>
                   <Stack direction={{ sm: 'row' }} spacing={1}>
@@ -154,24 +157,25 @@ export default function AiCodeReviewWorkspace() {
                     sx={styles.reviewInput}
                     value={specification}
                   />
-                  <CodeWorkspaceEditor
+                  <WorkbenchCodeEditor
                     label={t('workspace.codeToReview')}
+                    path="src/review.tsx"
                     onChange={setSource}
-                    onRunCheck={runReview}
                     value={source}
+                    height={340}
                   />
-                  <Button onClick={runReview} sx={neonButtonStyles} variant="contained">
+                  <Button onClick={runReview} sx={neonButtonStyles} variant="contained" fullWidth>
                     {t('workspace.reviewButton')}
                   </Button>
                 </Stack>
               </CardContent>
             </Card>
 
-            <Card variant="outlined" sx={styles.card}>
+            <Card className="review-history-panel" variant="outlined" sx={styles.card}>
               <CardContent sx={styles.cardContent}>
                 <Stack spacing={1}>
                   <Box sx={styles.panelHeader}>
-                    <Typography sx={styles.panelTitle}>{t('workspace.reviewHistory')}</Typography>
+                    <Typography className="dev-tool-card-title" sx={styles.panelTitle}>{t('workspace.reviewHistory')}</Typography>
                     <Button disabled={!savedReports.length} onClick={() => setHistory({ reports: [] })} size="small">
                       {t('workspace.clearReviewHistory')}
                     </Button>
@@ -191,13 +195,13 @@ export default function AiCodeReviewWorkspace() {
             </Card>
           </Stack>
 
-          <Card variant="outlined" sx={styles.card}>
+          <Card className="review-report-panel" variant="outlined" sx={styles.card}>
             <CardContent sx={styles.cardContent}>
               {report ? (
                 <Stack spacing={1.75}>
                   <Box sx={styles.panelHeader}>
                     <Box>
-                      <Typography sx={styles.panelTitle}>{t('workspace.reviewReport')}</Typography>
+                      <Typography className="dev-tool-card-title" sx={styles.panelTitle}>{t('workspace.reviewReport')}</Typography>
                       <Typography color="text.secondary" sx={{ fontSize: 9, mt: 0.25 }}>{report.name === 'Code review' ? t('workspace.defaultReviewName') : report.name} · {new Date(report.createdAt).toLocaleString(language === 'uk' ? 'uk-UA' : 'en-US')}</Typography>
                     </Box>
                     <Button onClick={() => downloadReport(report, t)} size="small" variant="outlined">{t('workspace.exportReport')}</Button>
@@ -208,6 +212,7 @@ export default function AiCodeReviewWorkspace() {
                       <Typography sx={styles.panelTitle}>{t('workspace.complianceScore')}</Typography>
                       <LinearProgress value={report.score ?? 0} variant="determinate" sx={{ borderRadius: 4, height: 7, mt: 0.75 }} />
                     </Box>
+                    <Box className="dev-tool-statusbar"><div><span>◉ {t('workspace.localOnly')}</span><span>{t('workspace.lineCount', { count: source.split('\n').length })}</span></div><div><span>{t('workspace.findingCount', { count: report.findings.length })}</span></div></Box>
                   </Box>
 
                   <Box>

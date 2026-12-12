@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { ReviewHistoryData, ReviewReport } from '../workspaceMode/types'
+import { readStorageItem, writeStorageItem } from '../../utils/browserStorage'
 
 const STORAGE_KEY = 'devpulse-ai-code-reviews'
 
@@ -24,7 +25,7 @@ function isReviewReport(value: unknown): value is ReviewReport {
 
 function readHistory(): ReviewHistoryData {
   if (typeof window === 'undefined') return { reports: [] }
-  const saved = window.localStorage.getItem(STORAGE_KEY)
+  const saved = readStorageItem(STORAGE_KEY)
   if (!saved) return { reports: [] }
   try {
     const parsed: unknown = JSON.parse(saved)
@@ -40,7 +41,7 @@ export function useReviewHistory() {
   const [history, setHistory] = useState<ReviewHistoryData>(readHistory)
 
   useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(history))
+    writeStorageItem(STORAGE_KEY, JSON.stringify(history))
   }, [history])
 
   return [history, setHistory] as const
