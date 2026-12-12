@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { ApiTesterData } from './types'
+import { readStorageItem, writeStorageItem } from '../../utils/browserStorage'
 
 const STORAGE_KEY = 'devpulse-api-tester-data'
 
@@ -43,7 +44,7 @@ function isApiTesterData(value: unknown): value is ApiTesterData {
 
 function readData(): ApiTesterData {
   if (typeof window === 'undefined') return { savedRequests: [], history: [] }
-  const stored = window.localStorage.getItem(STORAGE_KEY)
+  const stored = readStorageItem(STORAGE_KEY)
   if (!stored) return { savedRequests: [], history: [] }
   try {
     const parsed: unknown = JSON.parse(stored)
@@ -57,7 +58,7 @@ export function useApiTesterData() {
   const [data, setData] = useState<ApiTesterData>(readData)
 
   useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+    writeStorageItem(STORAGE_KEY, JSON.stringify(data))
   }, [data])
 
   return [data, setData] as const
