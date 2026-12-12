@@ -13,6 +13,7 @@ import UserProfile from '../userProfile/UserProfile'
 import RollLink from './RollLink'
 import { useTranslation } from '../../translation/TranslationProvider'
 import { sidebarStyles } from '../../styles/components/layoutStyles'
+import { readStorageItem, writeStorageItem } from '../../utils/browserStorage'
 
 type NavigationItem = {
   labelKey: string
@@ -121,8 +122,10 @@ function NavigationGroup({
               aria-current={isActive ? 'page' : undefined}
               onClick={() => onSelect(item.labelKey)}
               sx={[sidebarStyles.navigationIconButton, {
-                backgroundColor: isActive ? '#f97316' : 'transparent',
-                '&:focus-visible': { outline: '2px solid #fb923c', outlineOffset: 2 },
+                backgroundColor: isActive ? 'primary.main' : 'transparent',
+                color: isActive ? 'primary.contrastText' : 'text.secondary',
+                '&:hover': { backgroundColor: isActive ? 'primary.dark' : 'action.hover' },
+                '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 2 },
               }]}
             >
               {item.icon}
@@ -143,10 +146,12 @@ function NavigationGroup({
 }
 
 export default function Sidebar({
+  activePage,
   onNavigate,
   mobileOpen,
   onClose,
 }: {
+  activePage: string
   onNavigate: (item: string) => void
   mobileOpen: boolean
   onClose: () => void
@@ -154,15 +159,13 @@ export default function Sidebar({
   const { t } = useTranslation()
   const isTablet = useMediaQuery('(min-width:768px)')
   const isLargeScreen = useMediaQuery('(min-width:1200px)')
-  const [activeItem, setActiveItem] = useState('dashboard')
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [collapsed, setCollapsed] = useState(() => typeof window !== 'undefined'
-    && window.localStorage.getItem('devpulse-sidebar-collapsed') === 'true')
+  const [collapsed, setCollapsed] = useState(() => readStorageItem('devpulse-sidebar-collapsed') === 'true')
   const asideRef = useRef<HTMLElement>(null)
   const isCollapsed = isTablet && isLargeScreen && collapsed
 
   useEffect(() => {
-    window.localStorage.setItem('devpulse-sidebar-collapsed', String(collapsed))
+    writeStorageItem('devpulse-sidebar-collapsed', String(collapsed))
   }, [collapsed])
 
   useEffect(() => {
@@ -229,7 +232,6 @@ export default function Sidebar({
   }, [collapsed, isCollapsed, isLargeScreen])
 
   const handleSelect = (item: string) => {
-    setActiveItem(item)
     onClose()
 
     if (item === 'settings') {
@@ -250,7 +252,7 @@ export default function Sidebar({
           sx={[sidebarStyles.logo, {
             appearance: isCollapsed ? 'none' : undefined,
             cursor: isCollapsed && isLargeScreen ? 'pointer' : 'default',
-            '&:focus-visible': isCollapsed ? { outline: '2px solid #fff', outlineOffset: 2 } : {},
+            '&:focus-visible': isCollapsed ? { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 2 } : {},
           }]}
         >
           <SvgIcon sx={sidebarStyles.logoIcon}><path d="M4 13h4l2-7 4 12 2-5h4v-2h-5l-1 3-4-12-3 9H4v2Z" /></SvgIcon>
@@ -273,8 +275,8 @@ export default function Sidebar({
       <Divider sx={sidebarStyles.divider} />
       <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         <Stack spacing={3}>
-          <NavigationGroup collapsed={isCollapsed} activeItem={activeItem} items={mainItems} label={t('navigation.main')} onSelect={handleSelect} t={t} />
-          <NavigationGroup collapsed={isCollapsed} activeItem={activeItem} items={toolItems} label={t('navigation.tools')} onSelect={handleSelect} t={t} />
+          <NavigationGroup collapsed={isCollapsed} activeItem={activePage} items={mainItems} label={t('navigation.main')} onSelect={handleSelect} t={t} />
+          <NavigationGroup collapsed={isCollapsed} activeItem={activePage} items={toolItems} label={t('navigation.tools')} onSelect={handleSelect} t={t} />
         </Stack>
       </Box>
       <UserProfile collapsed={isCollapsed} />
