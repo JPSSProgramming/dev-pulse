@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { AiChatHistory } from './types.ts'
+import { readStorageItem, writeStorageItem } from '../../../utils/browserStorage'
 
 const STORAGE_KEY = 'devpulse-ai-chat-history'
 
@@ -27,7 +28,7 @@ function isChatHistory(value: unknown): value is AiChatHistory {
 
 function readHistory(): AiChatHistory {
   if (typeof window === 'undefined') return { chats: [] }
-  const stored = window.localStorage.getItem(STORAGE_KEY)
+  const stored = readStorageItem(STORAGE_KEY)
   if (!stored) return { chats: [] }
 
   try {
@@ -42,7 +43,7 @@ export function useAiChatHistory() {
   const [history, setHistory] = useState<AiChatHistory>(readHistory)
 
   useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(history))
+    writeStorageItem(STORAGE_KEY, JSON.stringify(history))
   }, [history])
 
   return [history, setHistory] as const
