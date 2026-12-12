@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FocusData } from './types'
+import { readStorageItem, writeStorageItem } from '../../utils/browserStorage'
 
 const STORAGE_KEY = 'devpulse-focus-data'
 
@@ -51,7 +52,7 @@ function isFocusData(value: unknown): value is FocusData {
 
 function readFocusData(): FocusData {
   if (typeof window === 'undefined') return initialFocusData
-  const stored = window.localStorage.getItem(STORAGE_KEY)
+  const stored = readStorageItem(STORAGE_KEY)
   if (!stored) return initialFocusData
 
   try {
@@ -66,7 +67,7 @@ export function useFocusData() {
   const [data, setData] = useState<FocusData>(readFocusData)
 
   useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+    writeStorageItem(STORAGE_KEY, JSON.stringify(data))
   }, [data])
 
   return [data, setData] as const
