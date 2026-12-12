@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ThemeProvider as MuiThemeProvider } from '@mui/material/styles'
 import { darkTheme, lightTheme, type ThemeMode } from './themes.ts'
+import { readStorageItem, writeStorageItem } from '../../utils/browserStorage'
 
 type ThemeContextValue = {
   mode: ThemeMode
@@ -13,7 +14,7 @@ const THEME_STORAGE_KEY = 'devpulse-theme-mode'
 
 function getStoredMode(): ThemeMode {
   if (typeof window === 'undefined') return 'system'
-  const storedMode = window.localStorage.getItem(THEME_STORAGE_KEY)
+  const storedMode = readStorageItem(THEME_STORAGE_KEY)
   return storedMode === 'light' || storedMode === 'dark' || storedMode === 'system' ? storedMode : 'system'
 }
 
@@ -27,24 +28,29 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
   const [prefersDark, setPrefersDark] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches,
   )
+  const activeTheme = resolveTheme(mode, prefersDark)
 
   useEffect(() => {
-    window.localStorage.setItem(THEME_STORAGE_KEY, mode)
+    writeStorageItem(THEME_STORAGE_KEY, mode)
   }, [mode])
 
   useEffect(() => {
-    if (mode !== 'system') return
+    const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    if (themeColor) themeColor.content = activeTheme.palette.background.default
+  }, [activeTheme])
+
+  useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
     const handleChange = (event: MediaQueryListEvent) => setPrefersDark(event.matches)
     mediaQuery.addEventListener('change', handleChange)
     return () => mediaQuery.removeEventListener('change', handleChange)
-  }, [mode])
+  }, [])
 
   const value = useMemo(() => ({ mode, setMode }), [mode])
 
   return (
     <ThemeContext.Provider value={value}>
-      <MuiThemeProvider theme={resolveTheme(mode, prefersDark)}>{children}</MuiThemeProvider>
+      <MuiThemeProvider theme={activeTheme}>{children}</MuiThemeProvider>
     </ThemeContext.Provider>
   )
 }
