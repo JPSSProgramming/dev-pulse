@@ -38,9 +38,10 @@ export default function DashboardFeaturePreviews({
 }) {
   const { t } = useTranslation()
   const focusProgress = Math.min(100, Math.round(summary.focusMinutes / summary.focusDailyGoalMinutes * 100))
-  const focusProgressLabel = t('dashboard.previewFocusProgress')
-    .replace('{{done}}', String(summary.focusMinutes))
-    .replace('{{goal}}', String(summary.focusDailyGoalMinutes))
+  const focusProgressLabel = t('dashboard.previewFocusProgress', {
+    done: summary.focusMinutes,
+    goal: summary.focusDailyGoalMinutes,
+  })
   let focusStatus = t('dashboard.previewFocusReady')
   if (summary.hasActiveFocusSession) {
     focusStatus = t(summary.focusSessionPaused ? 'focusMode.paused' : 'dashboard.previewFocusActive')
@@ -79,7 +80,7 @@ export default function DashboardFeaturePreviews({
             </Typography>
             <Typography sx={styles.previewDetail}>
               {latestCodeSession
-                ? `${latestCodeSession.language} · ${t('dashboard.previewCodeFiles').replace('{{count}}', String(latestCodeSession.projectFiles?.length ?? 1))}`
+                ? `${latestCodeSession.language} · ${t('dashboard.previewCodeFiles', { count: latestCodeSession.projectFiles?.length ?? 1 })}`
                 : t('dashboard.previewCodeHint')}
             </Typography>
           </Box>
@@ -95,18 +96,18 @@ export default function DashboardFeaturePreviews({
             </Typography>
             <Typography sx={styles.previewDetail}>
               {previews.latestReview
-                ? t('dashboard.previewReviewScore').replace(
-                  '{{score}}',
-                  previews.latestReview.score === null ? '—' : String(previews.latestReview.score),
-                )
+                ? t('dashboard.previewReviewScore', {
+                  score: previews.latestReview.score === null ? '—' : previews.latestReview.score,
+                })
                 : t('dashboard.previewReviewHint')}
             </Typography>
           </Box>
           {previews.latestReview && (
             <Typography sx={styles.previewTag}>
-              {t('dashboard.previewReviewFindings')
-                .replace('{{count}}', String(previews.latestReview.findingCount))
-                .replace('{{high}}', String(previews.latestReview.highFindingCount))}
+              {t('dashboard.previewReviewFindings', {
+                count: previews.latestReview.findingCount,
+                high: previews.latestReview.highFindingCount,
+              })}
             </Typography>
           )}
         </PreviewCard>
@@ -120,14 +121,15 @@ export default function DashboardFeaturePreviews({
             </Typography>
             <Typography sx={styles.previewDetail}>
               {previews.latestApiRequest
-                ? t('dashboard.previewApiResult')
-                  .replace('{{status}}', previews.latestApiRequest.status === null ? '—' : String(previews.latestApiRequest.status))
-                  .replace('{{duration}}', String(previews.latestApiRequest.durationMs))
+                ? t('dashboard.previewApiResult', {
+                  status: previews.latestApiRequest.status === null ? '—' : previews.latestApiRequest.status,
+                  duration: previews.latestApiRequest.durationMs,
+                })
                 : t('dashboard.previewApiHint')}
             </Typography>
           </Box>
           <Typography sx={styles.previewTag}>
-            {t('dashboard.previewSavedRequests').replace('{{count}}', String(previews.savedApiRequestCount))}
+            {t('dashboard.previewSavedRequests', { count: previews.savedApiRequestCount })}
           </Typography>
         </PreviewCard>
 
@@ -146,7 +148,7 @@ export default function DashboardFeaturePreviews({
               {previews.latestAiChatTitle ?? t('dashboard.previewNoAiChats')}
             </Typography>
             <Typography sx={styles.previewDetail}>
-              {t('dashboard.previewAiChatCount').replace('{{count}}', String(previews.aiChatCount))}
+              {t('dashboard.previewAiChatCount', { count: previews.aiChatCount })}
             </Typography>
           </Box>
           <Typography sx={styles.previewTag}>{t('aiTools.localDemo')}</Typography>
@@ -159,10 +161,11 @@ export default function DashboardFeaturePreviews({
             </Typography>
             <Typography sx={styles.previewDetail}>
               {previews.latestUpgradeAnalysis
-                ? t('dashboard.previewUpgradeStats')
-                  .replace('{{files}}', String(previews.latestUpgradeAnalysis.fileCount))
-                  .replace('{{dependencies}}', String(previews.latestUpgradeAnalysis.dependencyCount))
-                  .replace('{{findings}}', String(previews.latestUpgradeAnalysis.findingCount))
+                ? t('dashboard.previewUpgradeStats', {
+                  files: previews.latestUpgradeAnalysis.fileCount,
+                  dependencies: previews.latestUpgradeAnalysis.dependencyCount,
+                  findings: previews.latestUpgradeAnalysis.findingCount,
+                })
                 : t('dashboard.previewUpgradeHint')}
             </Typography>
           </Box>

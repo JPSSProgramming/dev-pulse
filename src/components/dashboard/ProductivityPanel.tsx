@@ -74,7 +74,7 @@ export default function ProductivityPanel({
       <Box sx={styles.focusSummary}>
         <Box>
           <Typography sx={styles.focusSummaryTitle}>{t('dashboard.focusTime')}</Typography>
-          <Typography sx={styles.focusSummaryValue}>{t('dashboard.minutesValue').replace('{{count}}', String(focusMinutes))}</Typography>
+          <Typography sx={styles.focusSummaryValue}>{t('dashboard.minutesValue', { count: focusMinutes })}</Typography>
         </Box>
         <Box sx={styles.goalSummary}>
           <Box sx={styles.goalSummaryHeading}>

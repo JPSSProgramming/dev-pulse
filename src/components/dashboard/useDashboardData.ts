@@ -4,6 +4,7 @@ import type { FocusData, FocusSession } from '../focusMode/types'
 import type { WorkspaceDocument } from '../developerWorkspace/types'
 import type { CodeSession } from '../workspaceMode/types'
 import type { DashboardData, DashboardPreviews, DashboardSummary, ProductivityDay } from './types'
+import { readStorageItem, writeStorageItem } from '../../utils/browserStorage'
 
 const storageKeys = {
   goals: 'devpulse-daily-goals',
@@ -37,7 +38,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function readJson(key: string): unknown {
-  const stored = window.localStorage.getItem(key)
+  const stored = readStorageItem(key)
   if (!stored) return null
   try {
     return JSON.parse(stored) as unknown
@@ -347,7 +348,7 @@ export function useDashboardData() {
     const value = isRecord(stored) && Array.isArray(stored.goals)
       ? { ...stored, goals: updatedGoals }
       : updatedGoals
-    window.localStorage.setItem(storageKeys.goals, JSON.stringify(value))
+    writeStorageItem(storageKeys.goals, JSON.stringify(value))
     setData((current) => ({ ...current, goals: updatedGoals }))
   }, [])
 
