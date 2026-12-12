@@ -17,7 +17,7 @@ import {
 } from '@mui/material'
 import type { AiChat } from '../model/types.ts'
 import { useTranslation } from '../../../translation/TranslationProvider.tsx'
-import { chatSidebarStyles } from '../styles/chatSidebarStyles.ts'
+import { chatSidebarStyles } from '../../../styles/components/chatSidebarStyles.ts'
 import { neonButtonStyles } from '../../../styles/components/commonStyles.ts'
 
 type Props = {
