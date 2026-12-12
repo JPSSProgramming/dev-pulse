@@ -15,6 +15,8 @@ import {
 import type { UpgradeFile } from './types'
 import { useTranslation } from '../../translation/TranslationProvider'
 import { appUpgradeStyles as styles } from '../../styles/pages/appUpgradeStyles'
+import { dynamicStyles } from '../../styles/components/dynamicStyles'
+import WorkbenchCodeEditor from '../workbench/WorkbenchCodeEditor'
 
 type Props = {
   projectName: string
@@ -60,7 +62,7 @@ export default function UpgradeProjectPanel({
   }
 
   return (
-    <Card variant="outlined" sx={styles.projectCard}>
+    <Card className="upgrade-source-workspace" variant="outlined" sx={styles.projectCard}>
       <CardContent sx={styles.projectCardContent}>
         <Box sx={styles.projectHeader}>
           <Box>
@@ -97,20 +99,20 @@ export default function UpgradeProjectPanel({
           <Box sx={styles.importButtons}>
             <Button onClick={() => filesInput.current?.click()} size="small" variant="contained">{t('appUpgrade.selectFiles')}</Button>
             <Button onClick={() => folderInput.current?.click()} size="small" variant="outlined">{t('appUpgrade.selectFolder')}</Button>
-            <input
+            <Box component="input"
               accept=".js,.jsx,.ts,.tsx,.mjs,.cjs,.json,.py,.java,.kt,.go,.rs,.cs,.cpp,.c,.h,.hpp,.php,.rb,.swift,.sql,.html,.css,.scss,.vue,.xml,.yml,.yaml,.md,.txt,.properties,.gradle,.sh"
               multiple
               onChange={(event) => { handleFiles(event.target.files); event.target.value = '' }}
               ref={filesInput}
-              style={{ display: 'none' }}
+              sx={dynamicStyles.hiddenControl}
               type="file"
             />
-            <input
+            <Box component="input"
               accept=".js,.jsx,.ts,.tsx,.mjs,.cjs,.json,.py,.java,.kt,.go,.rs,.cs,.cpp,.c,.h,.hpp,.php,.rb,.swift,.sql,.html,.css,.scss,.vue,.xml,.yml,.yaml,.md,.txt,.properties,.gradle,.sh"
               multiple
               onChange={(event) => { handleFiles(event.target.files); event.target.value = '' }}
               ref={folderInput}
-              style={{ display: 'none' }}
+              sx={dynamicStyles.hiddenControl}
               type="file"
             />
           </Box>
@@ -121,7 +123,7 @@ export default function UpgradeProjectPanel({
         </Alert>
 
         {files.length > 0 && (
-          <Box sx={styles.fileWorkspace}>
+          <Box className="upgrade-project-layout" sx={styles.fileWorkspace}>
             <Stack spacing={0.5} sx={styles.fileList}>
               <Typography sx={styles.fieldLabel}>{t('appUpgrade.projectFiles')} · {files.length}</Typography>
               {files.map((file) => (
@@ -153,14 +155,12 @@ export default function UpgradeProjectPanel({
                     {files.map((file) => <MenuItem key={file.path} value={file.path}>{file.language === 'Text' ? t('appUpgrade.unknownLanguage') : file.language} · {file.path.split('/').at(-1)}</MenuItem>)}
                   </TextField>
                 </Box>
-                <TextField
-                  aria-label={t('appUpgrade.editLocalCopy')}
-                  fullWidth
-                  minRows={9}
-                  multiline
-                  onChange={(event) => onFileChange(activeFile.path, event.target.value)}
-                  sx={styles.codeInput}
+                <WorkbenchCodeEditor
+                  label={t('appUpgrade.editLocalCopy')}
+                  path={activeFile.path}
+                  onChange={(content) => onFileChange(activeFile.path, content)}
                   value={activeFile.content}
+                  height={320}
                 />
               </Box>
             )}

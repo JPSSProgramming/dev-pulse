@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type SetStateAction } from 'react'
 import type { AppUpgradeData, UpgradeAnalysis } from './types'
+import { readStorageItem, writeStorageItem } from '../../utils/browserStorage'
 
 const STORAGE_KEY = 'devpulse-app-upgrade'
 const initialData: AppUpgradeData = {
@@ -41,7 +42,7 @@ function isUpgradeAnalysis(value: unknown): value is UpgradeAnalysis {
 function readData(): AppUpgradeData {
   if (typeof window === 'undefined') return initialData
   try {
-    const stored = window.localStorage.getItem(STORAGE_KEY)
+    const stored = readStorageItem(STORAGE_KEY)
     if (!stored) return initialData
     const parsed: unknown = JSON.parse(stored)
     if (typeof parsed !== 'object' || parsed === null) return initialData
@@ -97,8 +98,8 @@ export function useAppUpgradeData() {
   useEffect(() => {
     const persist = () => {
       try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(dataRef.current))
-        setStorageError(false)
+        const persisted = writeStorageItem(STORAGE_KEY, JSON.stringify(dataRef.current))
+        setStorageError(!persisted)
       } catch (error) {
         console.error('Could not save the App Upgrade workspace locally.', error)
         setStorageError(true)
