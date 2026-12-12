@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { CodeSession, CodeWorkspaceData } from './types'
-import { createStarterProject, getSourceFilePath } from './projectTemplates'
+import { createReactStarterProject } from './projectTemplates'
+import { readStorageItem, writeStorageItem } from '../../utils/browserStorage'
 
 const STORAGE_KEY = 'devpulse-code-workspace'
 const supportedLanguages = ['javascript', 'typescript', 'python', 'java', 'sql', 'html', 'css']
@@ -35,16 +36,16 @@ function isCheckResult(value: unknown): value is CodeWorkspaceData['results'][nu
 
 function readData(): CodeWorkspaceData {
   if (typeof window === 'undefined') return { sessions: [], results: [] }
-  const stored = window.localStorage.getItem(STORAGE_KEY)
+  const stored = readStorageItem(STORAGE_KEY)
   if (!stored) {
     const now = new Date().toISOString()
-    const projectFiles = createStarterProject('javascript')
-    const activeFilePath = getSourceFilePath('javascript')
+    const projectFiles = createReactStarterProject()
+    const activeFilePath = 'src/main.tsx'
     return {
       sessions: [{
         id: 'starter-code',
-        name: 'First experiment',
-        language: 'javascript',
+        name: 'Northstar',
+        language: 'typescript',
         source: projectFiles.find((file) => file.path === activeFilePath)?.content ?? '',
         projectFiles,
         activeFilePath,
@@ -80,7 +81,7 @@ export function useCodeWorkspace() {
   const [data, setData] = useState<CodeWorkspaceData>(readData)
 
   useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+    writeStorageItem(STORAGE_KEY, JSON.stringify(data))
   }, [data])
 
   return [data, setData] as const
