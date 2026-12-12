@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { WorkspaceState } from './types.ts'
+import { readStorageItem, writeStorageItem } from '../../utils/browserStorage'
 
 const STORAGE_KEY = 'devpulse-developer-workspace'
 
@@ -80,7 +81,7 @@ function isWorkspaceState(value: unknown): value is WorkspaceState {
 export function useWorkspaceStorage() {
   const [state, setState] = useState<WorkspaceState>(() => {
     if (typeof window === 'undefined') return initialWorkspaceState
-    const stored = window.localStorage.getItem(STORAGE_KEY)
+    const stored = readStorageItem(STORAGE_KEY)
     if (!stored) return initialWorkspaceState
     try {
       const parsed: unknown = JSON.parse(stored)
@@ -91,7 +92,7 @@ export function useWorkspaceStorage() {
   })
 
   useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+    writeStorageItem(STORAGE_KEY, JSON.stringify(state))
   }, [state])
 
   return [state, setState] as const
