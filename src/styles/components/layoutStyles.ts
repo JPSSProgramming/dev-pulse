@@ -1,5 +1,4 @@
 import type { SxProps, Theme } from '@mui/material/styles'
-import { designTokens } from '../tokens'
 
 export const mainLayoutStyles = {
   root: {
@@ -10,17 +9,41 @@ export const mainLayoutStyles = {
     overflow: 'hidden',
     width: '100%',
   },
-  content: { flex: 1, minHeight: 0, minWidth: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch' },
+  content: {
+    display: 'flex',
+    flex: 1,
+    flexDirection: 'column',
+    minHeight: 0,
+    minWidth: 0,
+    overflowY: 'auto',
+    WebkitOverflowScrolling: 'touch',
+  },
+  pageTransition: {
+    animation: 'page-enter 220ms cubic-bezier(.2,.8,.2,1)',
+    display: 'flex',
+    flex: 1,
+    flexDirection: 'column',
+    minHeight: '100%',
+    minWidth: 0,
+    '@keyframes page-enter': {
+      from: { opacity: 0, transform: 'translateY(6px)' },
+      to: { opacity: 1, transform: 'translateY(0)' },
+    },
+    '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+  },
   pageColumn: { display: 'flex', flex: 1, flexDirection: 'column', minHeight: 0, minWidth: 0, overflow: 'hidden' },
   mobileHeader: { alignItems: 'center', bgcolor: 'background.paper', borderBottom: '1px solid', borderColor: 'divider', display: 'flex', flex: 'none', gap: 1, minHeight: 56, px: 1.5 },
   mobileMenuButton: { color: 'text.primary', height: 44, width: 44 },
   mobileTitle: { color: 'text.primary', fontSize: 16, fontWeight: 750, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  loading: { alignItems: 'center', display: 'flex', justifyContent: 'center', minHeight: '50vh' },
 } satisfies Record<string, SxProps<Theme>>
 
 export const sidebarStyles = {
   aside: {
-    background: `linear-gradient(180deg, ${designTokens.colors.sidebarTop} 0%, ${designTokens.colors.sidebarBottom} 100%)`,
-    color: '#fff',
+    backgroundColor: 'background.paper',
+    borderRight: '1px solid',
+    borderColor: 'divider',
+    color: 'text.primary',
     display: 'flex',
     flexDirection: 'column',
     flexShrink: 0,
@@ -47,10 +70,10 @@ export const sidebarStyles = {
   collapseButton: {
     alignItems: 'center',
     appearance: 'none',
-    backgroundColor: 'rgba(255,255,255,0.09)',
+    backgroundColor: 'action.hover',
     border: 0,
     borderRadius: '12px',
-    color: '#fff',
+    color: 'text.secondary',
     cursor: 'pointer',
     display: 'flex',
     height: 36,
@@ -62,7 +85,7 @@ export const sidebarStyles = {
     willChange: 'transform',
   },
   collapseIcon: { height: 18, width: 18 },
-  divider: { borderColor: 'rgba(255, 255, 255, 0.1)', my: 2 },
+  divider: { borderColor: 'divider', my: 2 },
   navigationItem: { alignItems: 'center', display: 'flex', gap: 0.75 },
   navigationIconButton: {
     alignItems: 'center',
@@ -70,7 +93,7 @@ export const sidebarStyles = {
     backgroundColor: 'transparent',
     border: 0,
     borderRadius: '12px',
-    color: '#fff',
+    color: 'text.secondary',
     cursor: 'pointer',
     display: 'flex',
     flexShrink: 0,
@@ -79,7 +102,7 @@ export const sidebarStyles = {
     width: 44,
   },
   groupLabel: {
-    color: 'rgba(255, 255, 255, 0.45)',
+    color: 'text.secondary',
     fontSize: 11,
     fontWeight: 700,
     letterSpacing: '0.12em',
@@ -91,11 +114,11 @@ export const sidebarStyles = {
 
 export const rollLinkStyles = {
   root: (active: boolean, dimmed: boolean, hidden: boolean): SxProps<Theme> => ({
-    alignItems: 'center', appearance: 'none', background: active ? 'rgba(249, 115, 22, 0.16)' : 'transparent',
-    border: 0, borderRadius: '12px', color: dimmed ? 'rgba(255, 255, 255, 0.38)' : '#fff',
+    alignItems: 'center', appearance: 'none', background: active ? 'action.selected' : 'transparent',
+    border: 0, borderRadius: '12px', color: dimmed ? 'text.disabled' : 'text.primary',
     cursor: 'pointer', gap: 0.75, height: 44, px: 1.25, textAlign: 'left',
     transition: 'color 220ms ease, background-color 220ms ease', display: hidden ? 'none' : 'flex', width: '100%',
-    '&:focus-visible': { outline: '2px solid #fb923c', outlineOffset: 2 },
+    '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 2 },
     '&:hover .roll-text-wipe, &:focus-visible .roll-text-wipe': {
       clipPath: 'inset(0 0 0 0)',
     },
@@ -112,16 +135,14 @@ export const rollLinkStyles = {
     whiteSpace: 'nowrap',
   },
   outlineText: (active: boolean): SxProps<Theme> => ({
-    color: 'transparent',
+    color: active ? 'primary.main' : 'text.secondary',
     fontSize: 14,
     fontWeight: active ? 700 : 600,
     height: '1.12em',
     lineHeight: '1.12',
-    WebkitTextStroke: '0.7px rgba(255, 255, 255, 0.6)',
   }),
   wipeText: (active: boolean): SxProps<Theme> => ({
-    WebkitTextStroke: '0.7px #f97316',
-    color: '#f97316',
+    color: 'primary.main',
     fontSize: 14,
     fontWeight: active ? 700 : 600,
     height: '1.12em',
@@ -133,5 +154,5 @@ export const rollLinkStyles = {
     transition: 'clip-path 850ms cubic-bezier(.16,1,.3,1)',
     whiteSpace: 'nowrap',
   }),
-  number: { color: 'rgba(255, 255, 255, 0.38)', fontSize: 10, fontVariantNumeric: 'tabular-nums', ml: 'auto' },
+  number: { color: 'text.secondary', fontSize: 10, fontVariantNumeric: 'tabular-nums', ml: 'auto' },
 } as const

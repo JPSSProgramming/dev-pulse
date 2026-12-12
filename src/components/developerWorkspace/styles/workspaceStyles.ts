@@ -8,8 +8,8 @@ const cardBorder = (selected: boolean): SxProps<Theme> => ({
 
 export const workspaceStyles = {
   root: { backgroundColor: 'background.default', display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, minWidth: 0, overflow: 'hidden' },
-  header: { alignItems: 'center', backgroundColor: 'background.paper', borderBottom: '1px solid', borderColor: 'divider', display: 'flex', flexWrap: 'wrap', gap: { xs: 1, md: 2 }, px: { xs: 1.5, md: 3 }, py: { xs: 1.25, md: 2 } },
-  headerTitle: { flex: { xs: '1 1 100%', md: 'initial' }, fontSize: { xs: 18, md: 22 }, fontWeight: 800, minWidth: 0 },
+  header: { alignItems: 'center', backgroundColor: 'background.paper', borderBottom: '1px solid', borderColor: 'divider', display: 'flex', flexWrap: 'wrap', gap: { xs: 1, md: 1.5 }, px: { xs: 1.5, md: 2.5 }, py: { xs: 1, md: 1.25 } },
+  headerTitle: { flex: { xs: '1 1 100%', md: 'initial' }, fontSize: { xs: 17, md: 20 }, fontWeight: 800, minWidth: 0 },
   headerSearch: { flex: { xs: '1 1 100%', md: 1 }, maxWidth: 420 },
   mobileBackButton: { minHeight: 44, textTransform: 'none' },
   tabsWrap: { backgroundColor: 'background.paper', borderBottom: '1px solid', borderColor: 'divider', px: { xs: 1, md: 3 } },
@@ -37,7 +37,7 @@ export const workspaceStyles = {
     width: `${100 / tabCount}%`,
   }),
   canvas: {
-    animation: 'workspace-section-enter 650ms cubic-bezier(.22,1,.36,1)',
+    animation: 'workspace-section-enter 180ms ease-out',
     flex: 1,
     minHeight: 0,
     overflow: 'hidden',
