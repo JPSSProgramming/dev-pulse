@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { DailyGoal, DailyGoalsData, GoalPriority, GoalStatus } from './types'
+import { readStorageItem, writeStorageItem } from '../../utils/browserStorage'
 
 const STORAGE_KEY = 'devpulse-daily-goals'
 const categoryDefaults = ['code', 'study', 'personal', 'other']
@@ -56,7 +57,7 @@ function normalizeGoal(value: unknown): DailyGoal | null {
 
 function readData(): DailyGoalsData {
   if (typeof window === 'undefined') return { goals: [], customCategories: [] }
-  const stored = window.localStorage.getItem(STORAGE_KEY)
+  const stored = readStorageItem(STORAGE_KEY)
   if (!stored) return { goals: [], customCategories: [] }
   try {
     const parsed: unknown = JSON.parse(stored)
@@ -85,7 +86,7 @@ export function useDailyGoals() {
   const [data, setData] = useState<DailyGoalsData>(readData)
 
   useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+    writeStorageItem(STORAGE_KEY, JSON.stringify(data))
   }, [data])
 
   const setStatus = (id: string, status: GoalStatus) => {
