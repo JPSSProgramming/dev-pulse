@@ -246,11 +246,16 @@ export function inferLanguage(path: string) {
   return languageByExtension[getExtension(path)] ?? 'Text'
 }
 
-export function getMigrationChecklist(source: string, target: string, filePath: string, t: (key: string) => string) {
+export function getMigrationChecklist(
+  source: string,
+  target: string,
+  filePath: string,
+  t: (key: string, params?: Record<string, string | number>) => string,
+) {
   return [
-    t('appUpgrade.migrationChecklist.title').replace('{{file}}', filePath),
-    t('appUpgrade.migrationChecklist.source').replace('{{language}}', source),
-    t('appUpgrade.migrationChecklist.target').replace('{{language}}', target),
+    t('appUpgrade.migrationChecklist.title', { file: filePath }),
+    t('appUpgrade.migrationChecklist.source', { language: source }),
+    t('appUpgrade.migrationChecklist.target', { language: target }),
     '',
     `1. ${t('appUpgrade.migrationChecklist.steps.mapTypes')}`,
     `2. ${t('appUpgrade.migrationChecklist.steps.checkLibraries')}`,
