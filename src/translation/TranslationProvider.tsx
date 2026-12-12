@@ -1,41 +1,49 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import en from './en.json'
 import uk from './uk.json'
 import { type Language } from './language.ts'
+import { readStorageItem, writeStorageItem } from '../utils/browserStorage'
 
 const dictionaries = { en, uk }
 const LANGUAGE_STORAGE_KEY = 'devpulse-language'
 type Dictionary = typeof en
+type TranslationParams = Record<string, string | number>
 
 type TranslationContextValue = {
   language: Language
   setLanguage: (language: Language) => void
-  t: (key: string) => string
+  t: (key: string, params?: TranslationParams) => string
 }
 
 const TranslationContext = createContext<TranslationContextValue | null>(null)
 
-function getValue(dictionary: Dictionary, key: string): string {
+function getValue(dictionary: Dictionary, key: string, params?: TranslationParams): string {
   const value = key.split('.').reduce<unknown>((current, part) => {
     if (typeof current !== 'object' || current === null) return undefined
     return (current as Record<string, unknown>)[part]
   }, dictionary)
 
-  return typeof value === 'string' ? value : key
+  if (typeof value !== 'string') return key
+  return value.replace(/\{\{(\w+)\}\}/g, (placeholder, name: string) =>
+    params?.[name] === undefined ? placeholder : String(params[name]),
+  )
 }
 
 export function TranslationProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>(() => {
     if (typeof window === 'undefined') return 'en'
-    return window.localStorage.getItem(LANGUAGE_STORAGE_KEY) === 'uk' ? 'uk' : 'en'
+    return readStorageItem(LANGUAGE_STORAGE_KEY) === 'uk' ? 'uk' : 'en'
   })
   const updateLanguage = (nextLanguage: Language) => {
     setLanguage(nextLanguage)
-    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, nextLanguage)
+    writeStorageItem(LANGUAGE_STORAGE_KEY, nextLanguage)
   }
+  useEffect(() => {
+    document.documentElement.lang = language
+  }, [language])
   const value = useMemo(
-    () => ({ language, setLanguage: updateLanguage, t: (key: string) => getValue(dictionaries[language], key) }),
+    () => ({ language, setLanguage: updateLanguage, t: (key: string, params?: TranslationParams) => getValue(dictionaries[language], key, params) }),
     [language],
   )
 
