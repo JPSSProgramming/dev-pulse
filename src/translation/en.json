@@ -1,5 +1,6 @@
 {
   "brand": "DevPulse",
+  "brandVersion": "V 1.0 - first version of the app",
   "storage": {
     "unavailable": "Browser storage is unavailable. Changes may not persist after you leave this page."
   },
