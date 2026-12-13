@@ -257,7 +257,12 @@ export default function Sidebar({
         >
           <SvgIcon sx={sidebarStyles.logoIcon}><path d="M4 13h4l2-7 4 12 2-5h4v-2h-5l-1 3-4-12-3 9H4v2Z" /></SvgIcon>
         </Box>
-        {!isCollapsed && <Typography className="sidebar-label" sx={sidebarStyles.brand}>{t('brand')}</Typography>}
+        {!isCollapsed && (
+          <Box className="sidebar-label">
+            <Typography sx={sidebarStyles.brand}>{t('brand')}</Typography>
+            <Typography sx={sidebarStyles.brandVersion}>{t('brandVersion')}</Typography>
+          </Box>
+        )}
         {isLargeScreen && !collapsed && <Box
           component="button"
           type="button"
