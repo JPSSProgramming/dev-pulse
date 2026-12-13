@@ -66,7 +66,8 @@ export const sidebarStyles = {
     width: 38,
   },
   logoIcon: { color: '#fff' },
-  brand: { fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', whiteSpace: 'nowrap' },
+  brand: { fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.05, whiteSpace: 'nowrap' },
+  brandVersion: { color: 'text.secondary', fontSize: 9, fontWeight: 600, lineHeight: 1.2, mt: 0.35, whiteSpace: 'nowrap' },
   collapseButton: {
     alignItems: 'center',
     appearance: 'none',
