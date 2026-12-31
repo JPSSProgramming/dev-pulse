@@ -11,10 +11,10 @@ import {
 import SettingsDialog from '../settings/SettingsDialog'
 import UserProfile from '../userProfile/UserProfile'
 import RollLink from './RollLink'
-import ThemeSwitcher from './ThemeSwitcher'
 import { useTranslation } from '../../translation/TranslationProvider'
 import { sidebarStyles } from '../../styles/components/layoutStyles'
 import { readStorageItem, writeStorageItem } from '../../utils/browserStorage'
+import { APP_VERSION } from '../../app/appVersion'
 
 type NavigationItem = {
   labelKey: string
@@ -181,7 +181,7 @@ export default function Sidebar({
     if (!aside) return
 
     if (!isLargeScreen) {
-      aside.style.width = '264px'
+      aside.style.width = '300px'
       aside.classList.remove('sidebar-collapsed')
       aside.querySelectorAll<HTMLElement>('.roll-link').forEach((link) => {
         link.style.display = 'flex'
@@ -191,8 +191,8 @@ export default function Sidebar({
     }
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const currentWidth = Number.parseFloat(aside.style.width) || 264
-    const width = { x: currentWidth, v: 0, target: collapsed ? 80 : 264 }
+    const currentWidth = Number.parseFloat(aside.style.width) || 300
+    const width = { x: currentWidth, v: 0, target: collapsed ? 80 : 300 }
     const arrow = { x: collapsed ? 1 : 0, v: 0, target: collapsed ? 1 : 0 }
     let frame = 0
 
@@ -268,7 +268,7 @@ export default function Sidebar({
         {!isCollapsed && (
           <Box className="sidebar-label">
             <Typography sx={sidebarStyles.brand}>{t('brand')}</Typography>
-            <Typography sx={sidebarStyles.brandVersion}>{t('brandVersion')}</Typography>
+            <Typography sx={sidebarStyles.brandVersion}>{t('brandVersion', { version: APP_VERSION })}</Typography>
           </Box>
         )}
         {isLargeScreen && !collapsed && <Box
@@ -320,13 +320,12 @@ export default function Sidebar({
           </>
         )}
       </Box>
-      <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+      <Box sx={{ flex: 1, minHeight: 0, minWidth: 0, overflowX: 'hidden', overflowY: 'auto' }}>
         <Stack spacing={3}>
           <NavigationGroup collapsed={isCollapsed} activeItem={activePage} items={mainItems} label={t('navigation.main')} onSelect={handleSelect} t={t} />
           <NavigationGroup collapsed={isCollapsed} activeItem={activePage} items={toolItems} label={t('navigation.tools')} onSelect={handleSelect} t={t} />
         </Stack>
       </Box>
-      <ThemeSwitcher collapsed={isCollapsed} />
       <UserProfile collapsed={isCollapsed} />
     </>
   )
@@ -334,7 +333,7 @@ export default function Sidebar({
   return (
     <>
       {isTablet ? (
-        <Box ref={asideRef} component="aside" sx={[sidebarStyles.aside, { width: isCollapsed ? 80 : 264 }]}>
+        <Box ref={asideRef} component="aside" sx={[sidebarStyles.aside, { width: isCollapsed ? 80 : 300 }]}>
           {content}
         </Box>
       ) : (
