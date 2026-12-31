@@ -1,7 +1,6 @@
 import {
   Box,
   Button,
-  ButtonBase,
   Dialog,
   DialogActions,
   DialogContent,
@@ -12,9 +11,9 @@ import {
 import { useState } from 'react'
 import { useTranslation } from '../../translation/TranslationProvider'
 import { useAppTheme } from '../../styles/theme/ThemeProvider.tsx'
-import { type ThemeMode } from '../../styles/theme/themes'
 import { settingsStyles } from '../../styles/components/settingsStyles'
 import { neonButtonStyles } from '../../styles/components/commonStyles'
+import ThemeModeSlider from './ThemeModeSlider'
 
 type SettingsDialogProps = {
   open: boolean
@@ -23,16 +22,13 @@ type SettingsDialogProps = {
 
 export default function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   const { language, setLanguage, t } = useTranslation()
-  const { mode, setMode } = useAppTheme()
   if (!open) return null
 
   return (
     <SettingsDialogContent
       language={language}
-      mode={mode}
       onClose={onClose}
       setLanguage={setLanguage}
-      setMode={setMode}
       t={t}
     />
   )
@@ -40,36 +36,25 @@ export default function SettingsDialog({ open, onClose }: SettingsDialogProps) {
 
 type SettingsDialogContentProps = {
   language: ReturnType<typeof useTranslation>['language']
-  mode: ThemeMode
   onClose: () => void
   setLanguage: ReturnType<typeof useTranslation>['setLanguage']
-  setMode: ReturnType<typeof useAppTheme>['setMode']
   t: ReturnType<typeof useTranslation>['t']
 }
 
 function SettingsDialogContent({
   language,
-  mode,
   onClose,
   setLanguage,
-  setMode,
   t,
 }: SettingsDialogContentProps) {
-  const [draftMode, setDraftMode] = useState(mode)
+  const { palettePosition, previewPalettePosition, setPalettePosition } = useAppTheme()
   const [draftLanguage, setDraftLanguage] = useState(language)
 
-  const hasChanges = draftMode !== mode || draftLanguage !== language
+  const hasChanges = draftLanguage !== language
   const handleSave = () => {
-    setMode(draftMode)
     setLanguage(draftLanguage)
     onClose()
   }
-
-  const themes: Array<{ mode: ThemeMode; label: string; color: string }> = [
-    { mode: 'light', label: t('settings.light'), color: '#faf7f3' },
-    { mode: 'dark', label: t('settings.dark'), color: '#14110f' },
-    { mode: 'system', label: t('settings.system'), color: 'linear-gradient(135deg, #faf7f3 50%, #14110f 50%)' },
-  ]
 
   return (
     <Dialog fullWidth maxWidth="sm" onClose={onClose} open>
@@ -83,20 +68,22 @@ function SettingsDialogContent({
             <Typography color="text.secondary" sx={settingsStyles.sectionDescription}>
               {t('settings.appearanceDescription')}
             </Typography>
-            <Box sx={settingsStyles.themeGrid} role="radiogroup" aria-label={t('settings.appearance')}>
-              {themes.map((theme) => (
-                <ButtonBase
-                  key={theme.mode}
-                  aria-checked={draftMode === theme.mode}
-                  onClick={() => setDraftMode(theme.mode)}
-                  role="radio"
-                  sx={settingsStyles.themeOption(draftMode === theme.mode)}
-                >
-                  <Box sx={settingsStyles.themePreview(theme.color)} />
-                  <Typography sx={settingsStyles.themeLabel}>{theme.label}</Typography>
-                </ButtonBase>
-              ))}
-            </Box>
+            <ThemeModeSlider
+              darkLabel={t('settings.dark')}
+              label={t('settings.themeSlider')}
+              lightLabel={t('settings.light')}
+              onPreview={previewPalettePosition}
+              onChange={setPalettePosition}
+              paletteNames={{
+                midnight: t('settings.palettes.midnight'),
+                ocean: t('settings.palettes.ocean'),
+                forest: t('settings.palettes.forest'),
+                copper: t('settings.palettes.copper'),
+                lavender: t('settings.palettes.lavender'),
+                daylight: t('settings.palettes.daylight'),
+              }}
+              value={palettePosition}
+            />
           </Box>
           <Box sx={settingsStyles.section}>
             <Typography sx={settingsStyles.languageTitle}>
