@@ -4,6 +4,7 @@ import ComingSoon from '../../pages/ComingSoon/ComingSoon'
 import Sidebar from './Sidebar'
 import GlobalCommandPalette from './GlobalCommandPalette'
 import DesktopOnlyNotice from './DesktopOnlyNotice'
+import WhatsNewDialog from './WhatsNewDialog'
 import { mainLayoutStyles } from '../../styles/components/layoutStyles'
 import { useTranslation } from '../../translation/TranslationProvider'
 import { STORAGE_ERROR_EVENT } from '../../utils/browserStorage'
@@ -49,6 +50,7 @@ export default function MainLayout() {
 
   return (
     <Box sx={mainLayoutStyles.root}>
+      <WhatsNewDialog />
       <Sidebar
         activePage={currentPage}
         onNavigate={setCurrentPage}
