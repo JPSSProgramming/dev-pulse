@@ -1,6 +1,20 @@
 {
   "brand": "DevPulse",
-  "brandVersion": "V 1.0 - first version of the app",
+  "brandVersion": "V {{version}} · Developer Workspace",
+  "whatsNew": {
+    "title": "What's new?",
+    "release": "Release {{version}}",
+    "description": "Here are the highlights in this DevPulse update.",
+    "themeTitle": "Live theme palettes",
+    "themeDescription": "Preview six coordinated palettes, from Midnight to Daylight, by moving the theme slider.",
+    "performanceTitle": "Smoother theme changes",
+    "performanceDescription": "Palette previews are batched with animation frames to keep the interface responsive while dragging.",
+    "reliabilityTitle": "More reliable rendering",
+    "reliabilityDescription": "Fixed a theme color issue that could leave the main content blank.",
+    "workspaceTitle": "A more focused workspace",
+    "workspaceDescription": "Removed the Organization tab to keep the Developer Workspace focused on documents and resources.",
+    "confirm": "Confirm"
+  },
   "storage": {
     "unavailable": "Browser storage is unavailable. Changes may not persist after you leave this page."
   },
@@ -94,11 +108,19 @@
   "settings": {
     "title": "Settings",
     "appearance": "Appearance",
-    "appearanceDescription": "Choose how DevPulse should look.",
-    "themeSlider": "Slide to switch between light and dark",
+    "appearanceDescription": "Drag the slider to switch between light and dark appearance.",
+    "themeSlider": "Slide through blended color themes from dark to light",
     "light": "Light",
     "dark": "Dark",
     "system": "System",
+    "palettes": {
+      "midnight": "Midnight",
+      "ocean": "Ocean",
+      "forest": "Forest",
+      "copper": "Copper",
+      "lavender": "Lavender",
+      "daylight": "Daylight"
+    },
     "switchToLight": "Switch to light theme",
     "switchToDark": "Switch to dark theme",
     "language": "Language",
@@ -655,12 +677,9 @@
       "specifications": "Project Specifications",
       "notes": "Developer Notes",
       "knowledge": "Knowledge Base",
-      "resources": "Resources & Ideas",
-      "organization": "Organization"
+      "resources": "Resources & Ideas"
     },
     "tabsAria": "Developer Workspace sections",
-    "newFolder": "New folder",
-    "folderName": "Folder name",
     "cancel": "Cancel",
     "actions": { "create": "Create" },
     "list": {
@@ -710,17 +729,6 @@
         "course": "Course",
         "inspiration": "Inspiration"
       }
-    },
-    "organization": {
-      "eyebrow": "Library structure",
-      "title": "Organization",
-      "folders": "Folders",
-      "tags": "Tags",
-      "overview": "Library overview",
-      "favorites": "favorite documents",
-      "archived": "archived documents",
-      "trash": "documents in trash",
-      "total": "total documents"
     },
     "documentTypes": {
       "technicalSpecification": "Technical Specification",
