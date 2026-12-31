@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import {
   Box,
   Button,
-  Chip,
   Dialog,
   DialogActions,
   DialogContent,
@@ -36,8 +35,6 @@ export default function DeveloperWorkspacePage() {
   const [selectedId, setSelectedId] = useState<string | null>(state.documents[0]?.id ?? null)
   const [search, setSearch] = useState('')
   const [createOpen, setCreateOpen] = useState(false)
-  const [folderOpen, setFolderOpen] = useState(false)
-  const [folderName, setFolderName] = useState('')
   const [resourceOpen, setResourceOpen] = useState(false)
   const [mobilePane, setMobilePane] = useState<'list' | 'editor'>('list')
 
@@ -48,7 +45,7 @@ export default function DeveloperWorkspacePage() {
         if (section === 'specifications' && document.type !== 'Technical Specification') return false
         if (section === 'notes' && document.type !== 'Notes') return false
         if (section === 'knowledge' && !['Documentation', 'Learning Notes'].includes(document.type)) return false
-        if (section === 'resources' || section === 'organization') return false
+        if (section === 'resources') return false
         if (view === 'trash') return document.deleted
         if (document.deleted) return false
         if (view === 'archive') return document.archived
@@ -130,20 +127,6 @@ export default function DeveloperWorkspacePage() {
     setMobilePane('list')
   }
 
-  const createFolder = () => {
-    if (!folderName.trim()) return
-    setState((current) => ({
-      ...current,
-      folders: [...current.folders, {
-        id: crypto.randomUUID(),
-        name: folderName.trim(),
-        parentId: null,
-      }],
-    }))
-    setFolderName('')
-    setFolderOpen(false)
-  }
-
   const handleSectionChange = (nextSection: WorkspaceSection) => {
     setSection(nextSection)
     setMobilePane('list')
@@ -179,7 +162,7 @@ export default function DeveloperWorkspacePage() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
-            {section !== 'resources' && section !== 'organization' && (
+            {section !== 'resources' && (
               <Button onClick={() => setCreateOpen(true)} sx={neonButtonStyles} variant="contained">
                 + {t('developerWorkspace.newDocument')}
               </Button>
@@ -206,13 +189,6 @@ export default function DeveloperWorkspacePage() {
               ...current,
               resources: current.resources.filter((resource) => resource.id !== id),
             }))}
-          />
-        ) : section === 'organization' ? (
-          <OrganizationPanel
-            folders={state.folders}
-            tags={state.tags}
-            documents={state.documents}
-            onCreateFolder={() => setFolderOpen(true)}
           />
         ) : (
           <Box sx={[workspaceStyles.documentCanvas, isMobile && { gridTemplateColumns: 'minmax(0, 1fr)' }]}>
@@ -256,73 +232,11 @@ export default function DeveloperWorkspacePage() {
 
       <WorkspaceCreateDialog open={createOpen} onClose={() => setCreateOpen(false)} onCreate={createDocument} />
 
-      <Dialog open={folderOpen} onClose={() => setFolderOpen(false)} fullWidth maxWidth="xs">
-        <DialogTitle>{t('developerWorkspace.newFolder')}</DialogTitle>
-        <DialogContent sx={{ pt: '8px !important' }}>
-          <TextField autoFocus fullWidth label={t('developerWorkspace.folderName')} value={folderName} onChange={(event) => setFolderName(event.target.value)} />
-        </DialogContent>
-        <DialogActions sx={workspaceStyles.dialogActions}>
-          <Button onClick={() => setFolderOpen(false)} sx={workspaceStyles.secondaryButton}>{t('developerWorkspace.cancel')}</Button>
-          <Button onClick={createFolder} sx={neonButtonStyles} variant="contained">{t('developerWorkspace.actions.create')}</Button>
-        </DialogActions>
-      </Dialog>
-
       <ResourceDialog
         open={resourceOpen}
         onClose={() => setResourceOpen(false)}
         onCreate={(resource) => setState((current) => ({ ...current, resources: [resource, ...current.resources] }))}
       />
-    </Box>
-  )
-}
-
-function OrganizationPanel({ folders, tags, documents, onCreateFolder }: {
-  folders: { id: string; name: string; parentId: string | null }[]
-  tags: string[]
-  documents: WorkspaceDocument[]
-  onCreateFolder: () => void
-}) {
-  const { t } = useTranslation()
-  const archivedCount = documents.filter((document) => document.archived).length
-  const trashCount = documents.filter((document) => document.deleted).length
-  const favoriteCount = documents.filter((document) => document.favorite).length
-
-  return (
-    <Box sx={workspaceStyles.organizationPane}>
-      <Box sx={workspaceStyles.listHeader}>
-        <Box>
-          <Typography sx={workspaceStyles.eyebrow}>{t('developerWorkspace.organization.eyebrow')}</Typography>
-          <Typography sx={workspaceStyles.listTitle}>{t('developerWorkspace.organization.title')}</Typography>
-        </Box>
-        <Button onClick={onCreateFolder} sx={neonButtonStyles} variant="contained">{t('developerWorkspace.newFolder')}</Button>
-      </Box>
-      <Box sx={workspaceStyles.organizationGrid}>
-        <Box sx={workspaceStyles.organizationCard}>
-          <Typography sx={workspaceStyles.organizationCardTitle}>{t('developerWorkspace.organization.folders')}</Typography>
-          <Stack spacing={0.75}>
-            {folders.map((folder) => (
-              <Box key={folder.id} sx={workspaceStyles.folderRow}>
-                <Typography sx={{ fontSize: 13 }}>▰ {folder.name}</Typography>
-              </Box>
-            ))}
-          </Stack>
-        </Box>
-        <Box sx={workspaceStyles.organizationCard}>
-          <Typography sx={workspaceStyles.organizationCardTitle}>{t('developerWorkspace.organization.tags')}</Typography>
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
-            {tags.map((tag) => <Chip key={tag} label={tag} size="small" />)}
-          </Box>
-        </Box>
-        <Box sx={workspaceStyles.organizationCard}>
-          <Typography sx={workspaceStyles.organizationCardTitle}>{t('developerWorkspace.organization.overview')}</Typography>
-          <Stack spacing={1}>
-            <Typography color="text.secondary" sx={{ fontSize: 13 }}>{favoriteCount} {t('developerWorkspace.organization.favorites')}</Typography>
-            <Typography color="text.secondary" sx={{ fontSize: 13 }}>{archivedCount} {t('developerWorkspace.organization.archived')}</Typography>
-            <Typography color="text.secondary" sx={{ fontSize: 13 }}>{trashCount} {t('developerWorkspace.organization.trash')}</Typography>
-            <Typography color="text.secondary" sx={{ fontSize: 13 }}>{documents.length} {t('developerWorkspace.organization.total')}</Typography>
-          </Stack>
-        </Box>
-      </Box>
     </Box>
   )
 }
