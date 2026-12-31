@@ -7,7 +7,6 @@ export type WorkspaceSection =
   | 'notes'
   | 'knowledge'
   | 'resources'
-  | 'organization'
 
 type Props = {
   active: WorkspaceSection
@@ -21,7 +20,6 @@ export default function WorkspaceTabs({ active, onChange }: Props) {
     { id: 'notes', label: t('developerWorkspace.tabs.notes') },
     { id: 'knowledge', label: t('developerWorkspace.tabs.knowledge') },
     { id: 'resources', label: t('developerWorkspace.tabs.resources') },
-    { id: 'organization', label: t('developerWorkspace.tabs.organization') },
   ]
   const activeIndex = sections.findIndex((section) => section.id === active)
 
