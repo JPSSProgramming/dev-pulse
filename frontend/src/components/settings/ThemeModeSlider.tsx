@@ -1,13 +1,20 @@
 import { Box, Slider, Stack, SvgIcon, Typography } from '@mui/material'
 import { useState } from 'react'
+import { paletteNameAt, themePaletteStops } from '../../styles/theme/themes'
+
+const themeGradient = `linear-gradient(90deg, ${themePaletteStops
+  .map((stop) => `${stop.background} ${stop.position}%`)
+  .join(', ')})`
+const themeMarks = themePaletteStops.map((stop) => ({ value: stop.position }))
 
 type ThemeModeSliderProps = {
-  mode: 'light' | 'dark'
+  value: number
   label: string
   lightLabel: string
   darkLabel: string
-  compact?: boolean
-  onChange: (mode: 'light' | 'dark') => void
+  paletteNames: Record<string, string>
+  onPreview: (position: number) => void
+  onChange: (position: number) => void
 }
 
 function SunIcon() {
@@ -27,46 +34,53 @@ function MoonIcon() {
 }
 
 export default function ThemeModeSlider({
-  mode,
+  value,
   label,
   lightLabel,
   darkLabel,
-  compact = false,
+  paletteNames,
+  onPreview,
   onChange,
 }: ThemeModeSliderProps) {
-  const [sliderState, setSliderState] = useState(() => ({
-    position: mode === 'dark' ? 100 : 0,
-    mode,
-  }))
-  const position = sliderState.mode === mode
-    ? sliderState.position
-    : mode === 'dark' ? 100 : 0
+  const [position, setPosition] = useState(value)
+  const selectedPalette = paletteNames[paletteNameAt(position)]
 
   return (
     <Box sx={{ minWidth: 0, width: '100%' }}>
       <Slider
         aria-label={label}
-        getAriaValueText={(value) => value >= 50 ? darkLabel : lightLabel}
+        getAriaValueText={(position) => paletteNames[paletteNameAt(position)]}
+        marks={themeMarks}
         max={100}
         min={0}
-        onChange={(_, value) => {
-          if (typeof value !== 'number') return
-          const nextMode = value >= 50 ? 'dark' : 'light'
-          setSliderState({ position: value, mode: nextMode })
-          if (nextMode !== mode) onChange(nextMode)
+        onChange={(_, nextPosition) => {
+          if (typeof nextPosition !== 'number') return
+          setPosition(nextPosition)
+          onPreview(nextPosition)
+        }}
+        onChangeCommitted={(_, nextPosition) => {
+          if (typeof nextPosition === 'number') onChange(nextPosition)
         }}
         step={1}
         sx={{
           color: 'primary.main',
-          height: 8,
+          height: 10,
           px: 0.5,
           '& .MuiSlider-rail': {
             border: '1px solid',
             borderColor: 'divider',
-            background: 'linear-gradient(90deg, #faf7f3 0%, #faf7f3 49%, #201a16 51%, #201a16 100%)',
+            background: themeGradient,
             opacity: 1,
           },
           '& .MuiSlider-track': { display: 'none' },
+          '& .MuiSlider-mark': {
+            backgroundColor: 'rgba(255,255,255,0.9)',
+            border: '1px solid rgba(30,35,45,0.45)',
+            borderRadius: '50%',
+            height: 7,
+            opacity: 1,
+            width: 7,
+          },
           '& .MuiSlider-thumb': {
             width: 30,
             height: 30,
@@ -83,13 +97,16 @@ export default function ThemeModeSlider({
         value={position}
       />
       <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mt: -0.5 }}>
-        <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', color: mode === 'light' ? 'primary.main' : 'text.secondary' }}>
-          <SunIcon />
-          {!compact && <Typography aria-hidden="true" sx={{ fontSize: 12, fontWeight: mode === 'light' ? 700 : 500 }}>{lightLabel}</Typography>}
-        </Stack>
-        <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', color: mode === 'dark' ? 'primary.main' : 'text.secondary' }}>
-          {!compact && <Typography aria-hidden="true" sx={{ fontSize: 12, fontWeight: mode === 'dark' ? 700 : 500 }}>{darkLabel}</Typography>}
+        <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', color: position > 70 ? 'text.secondary' : 'primary.main' }}>
           <MoonIcon />
+          <Typography aria-hidden="true" sx={{ fontSize: 12, fontWeight: position <= 30 ? 700 : 500 }}>{darkLabel}</Typography>
+        </Stack>
+        <Typography aria-live="polite" sx={{ color: 'text.secondary', fontSize: 12, fontWeight: 700 }}>
+          {selectedPalette}
+        </Typography>
+        <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', color: position > 70 ? 'primary.main' : 'text.secondary' }}>
+          <Typography aria-hidden="true" sx={{ fontSize: 12, fontWeight: position >= 90 ? 700 : 500 }}>{lightLabel}</Typography>
+          <SunIcon />
         </Stack>
       </Stack>
     </Box>
