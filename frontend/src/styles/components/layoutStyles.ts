@@ -87,7 +87,7 @@ export const sidebarStyles = {
   },
   collapseIcon: { height: 18, width: 18 },
   divider: { borderColor: 'divider', my: 2 },
-  navigationItem: { alignItems: 'center', display: 'flex', gap: 0.75 },
+  navigationItem: { alignItems: 'center', display: 'flex', gap: 0.75, minWidth: 0, width: '100%' },
   navigationIconButton: {
     alignItems: 'center',
     appearance: 'none',
@@ -117,7 +117,7 @@ export const rollLinkStyles = {
   root: (active: boolean, dimmed: boolean, hidden: boolean): SxProps<Theme> => ({
     alignItems: 'center', appearance: 'none', background: active ? 'action.selected' : 'transparent',
     border: 0, borderRadius: '12px', color: dimmed ? 'text.disabled' : 'text.primary',
-    cursor: 'pointer', gap: 0.75, height: 44, px: 1.25, textAlign: 'left',
+    cursor: 'pointer', flex: 1, gap: 0.75, height: 44, minWidth: 0, px: 1.25, textAlign: 'left',
     transition: 'color 220ms ease, background-color 220ms ease', display: hidden ? 'none' : 'flex', width: '100%',
     '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 2 },
     '&:hover .roll-text-wipe, &:focus-visible .roll-text-wipe': {
