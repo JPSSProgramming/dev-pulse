@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Alert,
   Box,
@@ -23,6 +23,7 @@ import { useTranslation } from '../../translation/TranslationProvider'
 import { neonButtonStyles } from '../../styles/components/commonStyles'
 import { workspaceModeStyles as styles } from '../../styles/pages/workspaceModeStyles'
 import { toolWorkbenchStyles } from '../../styles/pages/toolWorkbenchStyles'
+import { apiRequest } from '../../utils/apiClient'
 
 const severityColors: Record<ReviewSeverity, 'error' | 'warning' | 'info' | 'default'> = {
   high: 'error',
@@ -74,10 +75,24 @@ function downloadReport(report: ReviewReport, t: (key: string) => string) {
   URL.revokeObjectURL(link.href)
 }
 
+function reportRequest(report: ReviewReport) {
+  return {
+    id: report.id,
+    name: report.name,
+    score: report.score,
+    requirements: report.requirements,
+    findings: report.findings,
+  }
+}
+
 export default function AiCodeReviewWorkspace() {
   const { t, language } = useTranslation()
   const [codeWorkspace] = useCodeWorkspace()
   const [history, setHistory] = useReviewHistory()
+  const historyRef = useRef(history)
+  const syncedReportIds = useRef(new Set<string>())
+  const [syncError, setSyncError] = useState(false)
+  const [syncReady, setSyncReady] = useState(false)
   const [name, setName] = useState('')
   const [specification, setSpecification] = useState('')
   const [source, setSource] = useState('')
@@ -89,10 +104,90 @@ export default function AiCodeReviewWorkspace() {
     [history.reports],
   )
 
+  const replaceHistory = useCallback((reports: ReviewReport[]) => {
+    const next = { reports }
+    historyRef.current = next
+    setHistory(next)
+  }, [setHistory])
+
+  useEffect(() => {
+    let active = true
+    const signature = (item: ReviewReport) => JSON.stringify({
+      name: item.name,
+      score: item.score,
+      requirements: item.requirements,
+      findings: item.findings,
+    })
+    const synchronize = async () => {
+      try {
+        const remote = await apiRequest<ReviewReport[]>('/api/code-reviews')
+        if (!active) return
+        remote.forEach((item) => syncedReportIds.current.add(item.id))
+        const known = new Set(remote.map(signature))
+        const localOnly: ReviewReport[] = []
+        for (const item of historyRef.current.reports) {
+          const itemSignature = signature(item)
+          if (!known.has(itemSignature)) {
+            localOnly.push(item)
+          }
+        }
+        const migrated = await Promise.all(localOnly.map(async (item) => {
+          return apiRequest<ReviewReport>('/api/code-reviews', {
+            method: 'POST',
+            body: JSON.stringify(reportRequest(item)),
+          })
+        }))
+        if (!active) return
+        const mergedById = new Map([...remote, ...migrated].map((item) => [item.id, item]))
+        migrated.forEach((item) => syncedReportIds.current.add(item.id))
+        for (const local of historyRef.current.reports) {
+          if (!mergedById.has(local.id) &&
+            ![...mergedById.values()].some((item) => signature(item) === signature(local))) {
+            mergedById.set(local.id, local)
+          }
+        }
+        const merged = [...mergedById.values()]
+        replaceHistory(merged.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 50))
+        setSyncError(false)
+        setSyncReady(true)
+      } catch (error) {
+        if (!active) return
+        setSyncError(true)
+        setSyncReady(true)
+        console.error('Could not synchronize Code Review history with the backend.', error)
+      }
+    }
+    void synchronize()
+    return () => {
+      active = false
+    }
+  }, [replaceHistory])
+
   const runReview = () => {
     const result = analyzeReview(name, specification, source, t('workspace.defaultReviewName'))
     setReport(result)
-    setHistory((current) => ({ reports: [result, ...current.reports].slice(0, 50) }))
+    replaceHistory([result, ...historyRef.current.reports].slice(0, 50))
+    void apiRequest<ReviewReport>('/api/code-reviews', {
+      method: 'POST',
+      body: JSON.stringify(reportRequest(result)),
+    }).then((saved) => {
+      syncedReportIds.current.add(saved.id)
+      const stillPresent = historyRef.current.reports.some((item) => item.id === result.id)
+      if (stillPresent) {
+        replaceHistory(historyRef.current.reports.map((item) => item.id === result.id ? saved : item))
+        setReport((current) => current?.id === result.id ? saved : current)
+      } else {
+        void apiRequest<void>(`/api/code-reviews/${encodeURIComponent(saved.id)}`, { method: 'DELETE' })
+          .catch((error: unknown) => {
+            setSyncError(true)
+            console.error('Could not remove a pending Code Review report from the backend.', error)
+          })
+      }
+      setSyncError(false)
+    }).catch((error: unknown) => {
+      setSyncError(true)
+      console.error('Could not save Code Review report to the backend.', error)
+    })
   }
 
   const loadSession = (id: string) => {
@@ -105,8 +200,15 @@ export default function AiCodeReviewWorkspace() {
   }
 
   const deleteReport = (id: string) => {
-    setHistory((current) => ({ reports: current.reports.filter((item) => item.id !== id) }))
+    replaceHistory(historyRef.current.reports.filter((item) => item.id !== id))
     if (report?.id === id) setReport(null)
+    if (!syncedReportIds.current.has(id)) return
+    void apiRequest<void>(`/api/code-reviews/${encodeURIComponent(id)}`, { method: 'DELETE' })
+      .then(() => setSyncError(false))
+      .catch((error: unknown) => {
+        setSyncError(true)
+        console.error('Could not delete Code Review report from the backend.', error)
+      })
   }
 
   return (
@@ -121,6 +223,7 @@ export default function AiCodeReviewWorkspace() {
           <Alert severity="info" sx={{ maxWidth: 520, py: 0, '& .MuiAlert-message': { fontSize: 10 } }}>
             {t('workspace.reviewLocalNotice')}
           </Alert>
+          {syncError && <Alert severity="warning" sx={{ py: 0 }}>{t('workspace.reviewSyncError')}</Alert>}
         </Box>
 
         <Box className="dev-tool-grid" sx={styles.reviewGrid}>
@@ -164,7 +267,7 @@ export default function AiCodeReviewWorkspace() {
                     value={source}
                     height={340}
                   />
-                  <Button onClick={runReview} sx={neonButtonStyles} variant="contained" fullWidth>
+                  <Button disabled={!syncReady} onClick={runReview} sx={neonButtonStyles} variant="contained" fullWidth>
                     {t('workspace.reviewButton')}
                   </Button>
                 </Stack>
@@ -176,7 +279,20 @@ export default function AiCodeReviewWorkspace() {
                 <Stack spacing={1}>
                   <Box sx={styles.panelHeader}>
                     <Typography className="dev-tool-card-title" sx={styles.panelTitle}>{t('workspace.reviewHistory')}</Typography>
-                    <Button disabled={!savedReports.length} onClick={() => setHistory({ reports: [] })} size="small">
+                    <Button
+                      disabled={!savedReports.length}
+                      onClick={() => {
+                        replaceHistory([])
+                        syncedReportIds.current.clear()
+                        void apiRequest<void>('/api/code-reviews', { method: 'DELETE' })
+                          .then(() => setSyncError(false))
+                          .catch((error: unknown) => {
+                            setSyncError(true)
+                            console.error('Could not clear Code Review history from the backend.', error)
+                          })
+                      }}
+                      size="small"
+                    >
                       {t('workspace.clearReviewHistory')}
                     </Button>
                   </Box>

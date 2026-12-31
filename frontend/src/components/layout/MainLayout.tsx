@@ -2,6 +2,7 @@ import { Alert, Box, CircularProgress, IconButton, Snackbar, SvgIcon, Typography
 import { lazy, Suspense, useEffect, useState } from 'react'
 import ComingSoon from '../../pages/ComingSoon/ComingSoon'
 import Sidebar from './Sidebar'
+import GlobalCommandPalette from './GlobalCommandPalette'
 import DesktopOnlyNotice from './DesktopOnlyNotice'
 import { mainLayoutStyles } from '../../styles/components/layoutStyles'
 import { useTranslation } from '../../translation/TranslationProvider'
@@ -16,6 +17,7 @@ const ApiTesterPage = lazy(() => import('../../pages/ApiTester/ApiTesterPage'))
 const CodeDataFormatterPage = lazy(() => import('../../pages/CodeDataFormatter/CodeDataFormatterPage'))
 const DashboardPage = lazy(() => import('../../pages/Dashboard/DashboardPage'))
 const AppUpgradePage = lazy(() => import('../../pages/AppUpgrade/AppUpgradePage'))
+const SnippetsPage = lazy(() => import('../../pages/Snippets/SnippetsPage'))
 
 const desktopOnlyPages = new Set(['onlineCode', 'aiCodeReview', 'apiTester', 'codeDataFormatter', 'appUpgrade'])
 
@@ -26,6 +28,7 @@ export default function MainLayout() {
   const [currentPage, setCurrentPage] = useState('dashboard')
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false)
   const [storageNotice, setStorageNotice] = useState(false)
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
 
   useEffect(() => {
     const showStorageNotice = () => setStorageNotice(true)
@@ -33,11 +36,23 @@ export default function MainLayout() {
     return () => window.removeEventListener(STORAGE_ERROR_EVENT, showStorageNotice)
   }, [])
 
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setCommandPaletteOpen(true)
+      }
+    }
+    window.addEventListener('keydown', handleShortcut)
+    return () => window.removeEventListener('keydown', handleShortcut)
+  }, [])
+
   return (
     <Box sx={mainLayoutStyles.root}>
       <Sidebar
         activePage={currentPage}
         onNavigate={setCurrentPage}
+        onOpenSearch={() => setCommandPaletteOpen(true)}
         mobileOpen={mobileNavigationOpen}
         onClose={() => setMobileNavigationOpen(false)}
       />
@@ -52,6 +67,16 @@ export default function MainLayout() {
             >
               <SvgIcon>
                 <path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
+              </SvgIcon>
+            </IconButton>
+            <IconButton
+              aria-label={t('commandPalette.open')}
+              onClick={() => setCommandPaletteOpen(true)}
+              sx={mainLayoutStyles.mobileMenuButton}
+            >
+              <SvgIcon>
+                <circle cx="10.8" cy="10.8" r="6.3" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                <path d="m15.5 15.5 4 4" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
               </SvgIcon>
             </IconButton>
             <Typography sx={mainLayoutStyles.mobileTitle}>
@@ -85,6 +110,8 @@ export default function MainLayout() {
                 <DeveloperWorkspacePage />
               ) : currentPage === 'appUpgrade' ? (
                 <AppUpgradePage />
+              ) : currentPage === 'snippets' ? (
+                <SnippetsPage />
               ) : (
                 <ComingSoon key={currentPage} />
               )}
@@ -98,6 +125,11 @@ export default function MainLayout() {
           {t('storage.unavailable')}
         </Alert>
       </Snackbar>
+      <GlobalCommandPalette
+        onClose={() => setCommandPaletteOpen(false)}
+        onNavigate={setCurrentPage}
+        open={commandPaletteOpen}
+      />
     </Box>
   )
 }

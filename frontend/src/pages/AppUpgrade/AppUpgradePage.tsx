@@ -85,7 +85,7 @@ const tabDefinitions: Array<{ key: TabKey; labelKey: string; icon: string }> = [
 
 export default function AppUpgradePage() {
   const { t, language } = useTranslation()
-  const { data, setData, storageError } = useAppUpgradeData()
+  const { data, setData, storageError, syncError } = useAppUpgradeData()
   const [activeTab, setActiveTab] = useState<TabKey>('analyzer')
   const [fileError, setFileError] = useState('')
   const [feedback, setFeedback] = useState('')
@@ -366,6 +366,7 @@ export default function AppUpgradePage() {
         <Box className="app-upgrade-notices">
           <Alert severity="warning" sx={styles.notice}>{t('appUpgrade.frontendOnlyNotice')}</Alert>
           {storageError && <Alert severity="error">{t('appUpgrade.storageError')}</Alert>}
+          {syncError && <Alert severity="warning">{t('appUpgrade.syncError')}</Alert>}
           {fileError && <Alert onClose={() => setFileError('')} severity="warning">{fileError}</Alert>}
           {feedback && <Alert onClose={() => setFeedback('')} severity="success">{feedback}</Alert>}
         </Box>

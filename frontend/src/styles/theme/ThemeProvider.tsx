@@ -6,6 +6,7 @@ import { readStorageItem, writeStorageItem } from '../../utils/browserStorage'
 
 type ThemeContextValue = {
   mode: ThemeMode
+  resolvedMode: 'light' | 'dark'
   setMode: (mode: ThemeMode) => void
 }
 
@@ -28,6 +29,7 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
   const [prefersDark, setPrefersDark] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches,
   )
+  const resolvedMode = mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode
   const activeTheme = resolveTheme(mode, prefersDark)
 
   useEffect(() => {
@@ -46,7 +48,7 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
     return () => mediaQuery.removeEventListener('change', handleChange)
   }, [])
 
-  const value = useMemo(() => ({ mode, setMode }), [mode])
+  const value = useMemo(() => ({ mode, resolvedMode, setMode }), [mode, resolvedMode])
 
   return (
     <ThemeContext.Provider value={value}>

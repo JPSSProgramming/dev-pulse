@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type SetStateAction } from 'react'
 import type { AppUpgradeData, UpgradeAnalysis } from './types'
 import { readStorageItem, writeStorageItem } from '../../utils/browserStorage'
+import { apiRequest } from '../../utils/apiClient'
 
 const STORAGE_KEY = 'devpulse-app-upgrade'
 const initialData: AppUpgradeData = {
@@ -87,13 +88,66 @@ function readData(): AppUpgradeData {
 export function useAppUpgradeData() {
   const [data, setData] = useState<AppUpgradeData>(readData)
   const [storageError, setStorageError] = useState(false)
+  const [syncError, setSyncError] = useState(false)
   const dataRef = useRef(data)
+  const hydratedRef = useRef(false)
+  const saveQueueRef = useRef<Promise<void>>(Promise.resolve())
 
   const updateData = useCallback((action: SetStateAction<AppUpgradeData>) => {
     const next = typeof action === 'function' ? action(dataRef.current) : action
     dataRef.current = next
     setData(next)
   }, [])
+
+  const persistToServer = useCallback((snapshot: AppUpgradeData) => {
+    const save = () => apiRequest<AppUpgradeData>('/api/app-upgrade', {
+      method: 'PUT',
+      body: JSON.stringify(snapshot),
+    }).then(() => undefined)
+    const request = saveQueueRef.current.then(save, save)
+    saveQueueRef.current = request.catch(() => undefined)
+    return request
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    apiRequest<AppUpgradeData>('/api/app-upgrade')
+      .then(async (remoteSnapshot) => {
+        if (!active) return
+        const localSnapshot = dataRef.current
+        const hasLocalProject = Boolean(
+          localSnapshot.projectName ||
+          localSnapshot.githubUrl ||
+          localSnapshot.files.length ||
+          localSnapshot.activeFilePath ||
+          localSnapshot.targetLanguage ||
+          localSnapshot.reviewedRecommendations.length ||
+          localSnapshot.latestAnalysis ||
+          localSnapshot.analysisHistory.length ||
+          localSnapshot.migrationDraft ||
+          localSnapshot.validation.notes,
+        )
+        if (hasLocalProject) {
+          await persistToServer(localSnapshot)
+        } else {
+          updateData(remoteSnapshot)
+        }
+        if (active) {
+          hydratedRef.current = true
+          setSyncError(false)
+        }
+      })
+      .catch((error: unknown) => {
+        if (!active) return
+        hydratedRef.current = true
+        setSyncError(true)
+        console.error('Could not synchronize the App Upgrade workspace with the backend.', error)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [persistToServer, updateData])
 
   useEffect(() => {
     const persist = () => {
@@ -113,5 +167,18 @@ export function useAppUpgradeData() {
     }
   }, [data])
 
-  return { data, setData: updateData, storageError }
+  useEffect(() => {
+    if (!hydratedRef.current) return
+    const timer = window.setTimeout(() => {
+      void persistToServer(dataRef.current)
+        .then(() => setSyncError(false))
+        .catch((error: unknown) => {
+          setSyncError(true)
+          console.error('Could not save the App Upgrade workspace to the backend.', error)
+        })
+    }, 600)
+    return () => window.clearTimeout(timer)
+  }, [data, persistToServer])
+
+  return { data, setData: updateData, storageError, syncError }
 }

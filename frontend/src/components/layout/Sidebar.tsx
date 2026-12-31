@@ -11,6 +11,7 @@ import {
 import SettingsDialog from '../settings/SettingsDialog'
 import UserProfile from '../userProfile/UserProfile'
 import RollLink from './RollLink'
+import ThemeSwitcher from './ThemeSwitcher'
 import { useTranslation } from '../../translation/TranslationProvider'
 import { sidebarStyles } from '../../styles/components/layoutStyles'
 import { readStorageItem, writeStorageItem } from '../../utils/browserStorage'
@@ -52,6 +53,10 @@ function FormatterIcon() {
   return <SvgIcon fontSize="small"><path d="M4 4h16v3H4V4Zm0 6h10v3H4v-3Zm0 6h16v3H4v-3Zm12-6h4v3h-4v-3Z" /></SvgIcon>
 }
 
+function SnippetsIcon() {
+  return <SvgIcon fontSize="small"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 4v2h4V7H7Zm0 4v2h10v-2H7Zm0 4v2h7v-2H7Z" /></SvgIcon>
+}
+
 function AppUpgradeIcon() {
   return <SvgIcon fontSize="small"><path d="M12 16.5 5.5 10l1.4-1.4 4.1 4.1V3h2v9.7l4.1-4.1 1.4 1.4-6.5 6.5ZM5 19v-2h14v2H5Z" /></SvgIcon>
 }
@@ -76,6 +81,7 @@ const toolItems: NavigationItem[] = [
   { labelKey: 'focusMode', icon: <FocusModeIcon /> },
   { labelKey: 'apiTester', icon: <ApiTesterIcon /> },
   { labelKey: 'codeDataFormatter', icon: <FormatterIcon /> },
+  { labelKey: 'snippets', icon: <SnippetsIcon /> },
   { labelKey: 'ai', icon: <AiIcon /> },
   { labelKey: 'appUpgrade', icon: <AppUpgradeIcon /> },
   { labelKey: 'settings', icon: <SettingsIcon /> },
@@ -148,11 +154,13 @@ function NavigationGroup({
 export default function Sidebar({
   activePage,
   onNavigate,
+  onOpenSearch,
   mobileOpen,
   onClose,
 }: {
   activePage: string
   onNavigate: (item: string) => void
+  onOpenSearch: () => void
   mobileOpen: boolean
   onClose: () => void
 }) {
@@ -278,12 +286,47 @@ export default function Sidebar({
         </Box>}
       </Stack>
       <Divider sx={sidebarStyles.divider} />
+      <Box
+        aria-label={t('commandPalette.open')}
+        component="button"
+        onClick={onOpenSearch}
+        sx={{
+          alignItems: 'center',
+          backgroundColor: 'action.hover',
+          border: 0,
+          borderRadius: 2,
+          color: 'text.secondary',
+          cursor: 'pointer',
+          display: 'flex',
+          gap: 1.25,
+          justifyContent: isCollapsed ? 'center' : 'flex-start',
+          mb: 2,
+          minHeight: 40,
+          px: isCollapsed ? 1 : 1.5,
+          width: '100%',
+          '&:hover': { backgroundColor: 'action.selected', color: 'text.primary' },
+          '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 2 },
+        }}
+        type="button"
+      >
+        <SvgIcon fontSize="small">
+          <circle cx="10.8" cy="10.8" r="6.3" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          <path d="m15.5 15.5 4 4" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+        </SvgIcon>
+        {!isCollapsed && (
+          <>
+            <Typography sx={{ flex: 1, fontSize: 12, textAlign: 'left' }}>{t('commandPalette.open')}</Typography>
+            <Typography sx={{ fontSize: 10, opacity: 0.65 }}>⌘K</Typography>
+          </>
+        )}
+      </Box>
       <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         <Stack spacing={3}>
           <NavigationGroup collapsed={isCollapsed} activeItem={activePage} items={mainItems} label={t('navigation.main')} onSelect={handleSelect} t={t} />
           <NavigationGroup collapsed={isCollapsed} activeItem={activePage} items={toolItems} label={t('navigation.tools')} onSelect={handleSelect} t={t} />
         </Stack>
       </Box>
+      <ThemeSwitcher collapsed={isCollapsed} />
       <UserProfile collapsed={isCollapsed} />
     </>
   )
